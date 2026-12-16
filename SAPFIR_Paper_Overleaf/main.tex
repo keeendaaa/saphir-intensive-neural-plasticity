@@ -1,0 +1,105 @@
+% SAPFIR AI Intensive — Day 2 | Инструкция для команды (не печатается в PDF).
+% Один проект на команду. Текст статьи пишите на английском, подсказки удалять необязательно.
+% Заменяйте текст в квадратных скобках своим. Переносите дизайн исследования первого дня.
+% Спринт 1 (80 мин): разделы 1–5. Спринт 2 (70 мин): разделы 6–8.
+% Спринт 3 (70 мин): аннотация, разделы 9–10, финальная проверка и защита (3 слайда).
+% Не выдумывайте результаты, метрики, данные и источники. Незавершённую проверку обозначайте явно.
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=21mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{microtype}
+\definecolor{hint}{HTML}{536479}
+\newcommand{\placeholder}[1]{\textcolor{hint}{\textit{[#1]}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt}
+\title{\vspace{-1.2cm}\textbf{\placeholder{Working title of the paper}}}
+\author{\placeholder{Authors / team members}\\\small \placeholder{Team and research area}}
+\date{SAPFIR AI Intensive --- Research Paper Draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+% Заполните в конце: 5–7 предложений. Проблема, подход, проверка, фактический результат, вклад.
+\placeholder{Summarize the problem, approach, evaluation, actual findings and contribution in 5--7 sentences. Distinguish completed work from planned work.}
+\end{abstract}
+\section{Introduction}
+% Перенесите разделы 1–2 дизайна исследования. Один основной вклад, без необоснованных SOTA-заявлений.
+\placeholder{Describe the context and problem, its significance, the research gap, the research question and testable hypothesis, and the main contribution. Separate proposed novelty from what has actually been verified.}
+\section{Related Work}
+% 3–5 проверенных работ из дизайна; DOI или URL. Сопоставьте подходы и ограничения.
+\placeholder{Discuss 3--5 verified related studies and explain how the proposed approach differs. Cite real sources and explain the key research gap.}
+% При необходимости оставьте таблицу, добавьте строки или замените связным текстом.
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}XX@{}}
+\toprule Source & Main approach & Limitation / difference \\
+\midrule
+\placeholder{Citation} & \placeholder{Approach} & \placeholder{Gap} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\section{Data / Research Materials}
+% Укажите фактически использованные данные, источник, объём, состав, splits (если применимо), отбор и качество.
+\placeholder{Describe the actual source, size, composition and splits (if applicable), preparation, selection, annotation and quality checks. Include a data link if available and note access or usage restrictions.}
+\section{Methodology}
+\subsection{Proposed approach}
+% Ключевые шаги, входы, выходы, отличие от существующих подходов; можно добавить схему.
+\placeholder{Explain the method, its key steps, inputs and outputs, rationale and differences from related approaches.}
+\subsection{Use of AI}
+% Разделите ИИ как часть метода и генеративный ИИ как инструмент исследователя; если неприменимо, так и напишите.
+\textbf{AI as part of the research method.} \placeholder{Model, inputs, outputs, rationale and quality evaluation, or not applicable.}
+
+\textbf{Generative AI as a research tool.} \placeholder{Describe tasks assisted by AI and how outputs, code or information were verified, or state that it was not used. Tool use alone is not a scientific contribution.}
+\section{Experimental Setup}
+\subsection{Baselines and comparisons}
+% Базовый подход, контрольное условие или иной способ проверки; обоснуйте выбор.
+\placeholder{Specify the baseline, control condition or alternative validation approach and explain the choice.}
+\subsection{Metrics and evaluation criteria}
+% Сохраните критерий, заданный до результата; поясните изменения.
+\placeholder{State the primary metric or qualitative criterion, threshold where applicable, and any justified changes from the original design.}
+\subsection{Experimental or analysis protocol}
+% Фактические параметры, инструменты, среда, шаги. Отдельно отметьте невыполненное.
+\placeholder{Describe the actual conditions, parameters, tools, computing environment and validation steps. Identify steps not completed.}
+\section{Results}
+% Только реальные результаты; для качественных исследований используйте проверяемые наблюдения.
+\placeholder{Report actual quantitative or qualitative findings. Clearly mark incomplete or unavailable results.}
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}XXXX@{}}
+\toprule Method / variant & Metric / criterion & Actual result & Validation status \\
+\midrule
+\placeholder{Method} & \placeholder{Criterion} & \placeholder{Finding} & \placeholder{Status} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+\textbf{Supporting evidence.} \placeholder{Insert a figure, calculation, table, example or link to a verifiable artifact.}
+% Для рисунка загрузите файл в проект и раскомментируйте пример:
+% \begin{figure}[ht]
+% \centering\includegraphics[width=.8\linewidth]{figure.png}
+% \caption{Describe the evidence.}\end{figure}
+
+\textbf{Hypothesis assessment.} \placeholder{State whether the hypothesis is supported, partly supported, not supported, or evidence is insufficient. Explain the conclusion.}
+\section{Discussion}
+% Интерпретация, где метод работает лучше/хуже, альтернативные объяснения.
+\placeholder{Interpret findings, discuss where the approach works or fails, and consider unexpected observations or alternative explanations.}
+\section{Limitations and Ethics}
+% Достоверность, обобщаемость, этические и правовые риски, ограничения данных и ИИ, непроверенное.
+\placeholder{Discuss validity, generalizability, data and AI risks, ethical or legal considerations, and what remains untested.}
+\section{Conclusion and Future Work}
+% Ответ на вопрос, фактический или предварительный вклад, один конкретный следующий шаг.
+\placeholder{Answer the research question, summarize the verified or preliminary contribution, and identify a concrete next step.}
+\section{References and Reproducibility}
+% Не оставляйте вымышленные ссылки. Добавьте авторов, название, год, DOI/URL проверенных работ.
+\subsection*{References}
+\placeholder{Insert verified references (authors, title, year, DOI or URL). Use consistent citation keys throughout.}
+% Для автоматической библиографии удалите предыдущую строку и раскомментируйте:
+% \bibliographystyle{plain}
+% \bibliography{references}
+% Добавляйте реальные записи в references.bib и цитируйте командой \cite{key}.
+\subsection*{Reproducibility materials}
+\placeholder{Provide links to code and data, model versions, prompts, parameters, random seeds, hardware or protocol, as applicable.}
+% Финальная проверка: вопрос, метод и результат согласованы; ссылки проверены; роль ИИ прозрачна;
+% факты отделены от интерпретации; ограничения названы; нет неподтверждённых заявлений.
+\end{document}
