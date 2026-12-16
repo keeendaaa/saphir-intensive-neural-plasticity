@@ -1,0 +1,540 @@
+{
+  "run_id": "20261216-2255",
+  "review_mode": "initial",
+  "total_issues": 30,
+  "critical_open": 10,
+  "noncritical_open": 20,
+  "issues": [
+    {
+      "id": "ISSUE-0001",
+      "domain": "Theory",
+      "merged_local_ids": [
+        "TH-F-0001",
+        "ALG-F-0001",
+        "EXP-F-0002",
+        "REP-F-0002"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Некорректная эмпирическая верификация Предложения 1 («92.7% шагов», «49× запас»)",
+      "location": "main.tex:35,81–84; experiments/run_experiments_round3.py:142–150,239",
+      "summary": "Код проверки Предложения 1 вычисляет lhs = (sr - 1.0) * abs(gr) / sigr без фильтрации знаковых предусловий g_1 >= 0, g_r < 0 (при g_r > 0 abs(gr) переворачивает знак на противоположный, а при g_1 < 0 правая часть отрицательна и неравенство тривиально), логирует лишь 1-й мини-батч каждой задачи (ep==0 and i==0) и запускается под Adam вместо SGD.",
+      "impact": "Заявление «empirical check ... holds on 92.7% of steps (49x margin)» в Abstract/Contributions/Sec. 4.3 не подтверждается кодом.",
+      "action": "Убрать неподтверждённый процент 92.7% из статьи либо перезаписать проверку с явным фильтром (g_1 >= 0 & g_r < 0), знаковым -g_r, логированием всех шагов окна K и явной оговоркой о переходе от SGD к Adam."
+    },
+    {
+      "id": "ISSUE-0002",
+      "domain": "Theory",
+      "merged_local_ids": [
+        "TH-F-0002"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Отсутствуют доказательства Предложений 1–2 и неточность «iff» при конечном шаге η > 0",
+      "location": "main.tex:81–88",
+      "summary": "Оба формальных утверждения (Proposition 1 и Proposition 2) приведены без доказательств и без приложений. В Предложении 1 эквивалентность «iff» сформулирована без оговорки «в первом порядке по η» (при конечном η > 0 остаток O(η^2) нарушает обе импликации; также не определено κ(W)=σ_1/σ_r).",
+      "impact": "Центральный теоретический вклад (C3) не верифицируем и формально неверен при конечном η.",
+      "action": "Добавить строгий Appendix с короткими доказательствами (1-го порядка по η через теорию возмущений SVD для Prop. 1; с явными допущениями и условием устойчивости η s_k h_k < 2 для Prop. 2) и уточнить формулировку «to first order in η»."
+    },
+    {
+      "id": "ISSUE-0003",
+      "domain": "Algorithms",
+      "merged_local_ids": [
+        "ALG-F-0002",
+        "REP-F-0003",
+        "EXP-F-0005(Muon)"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Некорректная и недокументированная реализация бейзлайна «Muon» на CIFAR-10 CNN",
+      "location": "main.tex:35,178; experiments/run_experiments_round3.py:101–117,308–317",
+      "summary": "Бейзлайн «Muon» не описан и не процитирован в статье. В коде 5-шаговый Newton–Schulz применяется к сырому градиенту W.grad (без Nesterov momentum), рескейлится обратно к ||G||_F, применяется ко всем матричным слоям (включая входной conv1 и выходную голову fc2) и подаётся внутрь Adam(lr=1e-3), чей поэлементный знаменатель 1/sqrt(v_t) разрушает ортогональность.",
+      "impact": "Отрицательный вывод «Muon degrades by -6.1 pp / collapses to 0.107 on CIFAR-10 CNN» относится к нестандартной модификации NS+Adam, а не к оптимизатору Muon (Jordan et al., 2024).",
+      "action": "Переименовать метод в «NS-Preconditioned Adam» (убрав претензию на Muon) либо перепрогнать канонический Muon (momentum + NS только на скрытые 2D-веса, AdamW на conv1/head) с тюнингом lr и добавить цитирование Jordan et al. (2024)."
+    },
+    {
+      "id": "ISSUE-0004",
+      "domain": "Practice",
+      "merged_local_ids": [
+        "EXP-F-0001"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Селективная подача shallow_pmnist и deep_pmnist в Таблице 1",
+      "location": "main.tex:105–130; experiments/round4_topic1_factorial_summary.txt",
+      "summary": "На shallow_pmnist контрольная ветка Aged-KeepOpt (+52.9%) значительно превосходит все спектральные и вращательные интервенции (Rot-Both +22.3%, в пределах 95% ДИ от White +20.0%). На deep_pmnist ВСЕ вращения и вайтнинг ухудшают финальную тестовую точность ниже Aged (Rot-Both R_fin=-52.6%, White -17.8%, Clip-NM -13.5%), но Таблица 1 опускает fin для этих строк, выделяя жирным White (+103.6% online).",
+      "impact": "Ослабляет обобщённый вывод о «доминировании ориентаций» на Permuted MNIST и скрывает регрессию финальной точности от вращений/вайтнинга на deep_pmnist.",
+      "action": "Добавить столбец/значения final test accuracy для всех строк Таблицы 1, явно обсудить превосходство Aged-KeepOpt на shallow_pmnist и деградацию final accuracy от вращений/вайтнинга на deep_pmnist."
+    },
+    {
+      "id": "ISSUE-0005",
+      "domain": "Practice",
+      "merged_local_ids": [
+        "EXP-F-0003",
+        "REP-F-0001",
+        "ALG-F-0003"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Смешение разных раундов и рассинхрон кэширования SVD в Таблице 2 и Fig. 1–2",
+      "location": "main.tex:79,149,153; fig1_causality_controls.pdf; fig2_temporal_complementarity.pdf; run_experiments.py:158–165",
+      "summary": "Methodology (L79) утверждает кэширование SVD раз за эпоху, но ключевой результат STR all vs. first 5 (0.341 / 0.513, +17.1 pp) взят из Раунда 1 без кэширования (SVD на каждом мини-батче); кэшированный STR в R2/R3 даёт 0.464 / 0.479. В Таблице 2 (L153) смешаны AdamO first 5 из R1 (0.308) и AdamO all из R2 (0.845), тогда как на Fig. 2a показано R1 AdamO all = 0.79.",
+      "impact": "Один и тот же метод имеет 3 разных значения в тексте и графиках; сравнение в Таблице 2 (L153) и между STR raw (0.513) и STR_NormMatched (0.486) происходит между разными протоколами/раундами.",
+      "action": "Явно разделить протоколы (per-step SVD в R1 vs epoch-cached SVD в R2–R3), убрать смешение R1 и R2 в одной строке Таблицы 2 (сопоставить 0.308 с 0.791 из R1, а 0.845 выделить в блок R2) и синхронизировать Fig. 1b/2a с Таблицей 2."
+    },
+    {
+      "id": "ISSUE-0006",
+      "domain": "Practice",
+      "merged_local_ids": [
+        "EXP-F-0005(ReDo/ReGraMa/omitted)"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Ослабленная реализация ReDo/ReGraMa и необъяснённый пропуск CBP/NaP/Spectral Reg",
+      "location": "main.tex:40–53,147; experiments/run_experiments.py:249–266",
+      "summary": "ReDo и ReGraMa реализованы с однократным сбросом в конце задачи при фиксированном пороге τ=0.01 и без сброса моментов Adam для переинициализированных нейронов. Ключевые конкурирующие методы из Related Work (CBP, NaP, Spectral Regularization) вообще не включены в эксперименты без обоснования.",
+      "impact": "Ограничивает силу эмпирического сравнения Hybrid STR+AdamO против актуальных SOTA-бейзлайнов.",
+      "action": "Явно задокументировать упрощённый протокол ReDo/ReGraMa в Limitations и обосновать выбор бейзлайнов (либо добавить NaP/CBP при доработке)."
+    },
+    {
+      "id": "ISSUE-0007",
+      "domain": "Literature",
+      "merged_local_ids": [
+        "LIT-F-0002",
+        "ALG-F-0005(Clip-NM)"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Отождествление однократного post-hoc Clip-NM с периодическим методом SingularClip",
+      "location": "main.tex:23,49,113,184,193; references.bib:1–7",
+      "summary": "В Раунде 4 тестируется однократный нормосохраняющий клиппинг Clip-NM на состаренном чекпоинте (сохраняющий раздутую ||W||_F), но в Abstract, Таблице 1, Discussion и Conclusion он отождествляется с SingularClip (Kastner et al., 2026), который применяет периодическую проекцию в [1/c, c] в ходе всего обучения.",
+      "impact": "Завышает центральную формулировку «3.7× лучше SingularClip» — фактически сравниваются два однократных post-hoc вмешательства (orientation rotation vs spectral clipping).",
+      "action": "Чётко различать «post-hoc spectral clipping (inspired by SingularClip)» и периодический «continual SingularClip» во всех секциях, уточнив, что эксперимент проверяет причинную гипотезу о роли спектра, а не полную процедуру обучения SingularClip."
+    },
+    {
+      "id": "ISSUE-0008",
+      "domain": "Narrative",
+      "merged_local_ids": [
+        "NAR-F-0001",
+        "EXP-F-0004"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Смешение метрик (Mean vs Last-5), единиц (R% vs raw pp) и выборочный отчёт в Abstract/Conclusion",
+      "location": "main.tex:25–27,186,195",
+      "summary": "Диапазон «+6.4 to +38.4 pp» смешивает Mean Acc (+6.40 pp на ReLU λ=0.01, где Last-5 = +3.96 pp) с Last-5 Acc (+38.35 pp на Depth-4, где Mean = +15.9 pp) и умалчивает о проигрыше Hybrid на Depth-6 (-7.56 pp Last-5). Прирост +18.0 pp (dead checkpoint) и +71.3% (Scale-Down) — это нормированное восстановление R, а не сырая точность (+10.07 pp и +1.64 pp). В Таблице 1 single-probe STR+AdamO уступает AdamO на 3/4 сетапов.",
+      "impact": "Вводит читателя в заблуждение относительно масштаба и однородности выигрыша предлагаемого метода.",
+      "action": "Унифицировать метрику (приводить отдельно Mean и Last-5, отдельно R% и сырые pp), упомянуть проигрыш на Depth-6 и ограничить тезис о single-probe STR+AdamO только режимом dead-ReLU (`deep_rl`)."
+    },
+    {
+      "id": "ISSUE-0009",
+      "domain": "Editorial",
+      "merged_local_ids": [
+        "ED-F-0001"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Раскрытие авторства (нарушение анонимности) в main.tex и рабочих файлах",
+      "location": "SAPFIR_Paper_Overleaf/main.tex:16–17,200; README_RU.txt:1,27; experiments/codex_brief.md:1,34",
+      "summary": "В рукописи указаны \\author{SAPFIR Research Team}, \\date{SAPFIR AI Intensive --- Research Paper Draft} и личная ссылка на GitHub \\url{https://github.com/keeendaaa/saphir-intensive-neural-plasticity}. В архиве/репо присутствуют файлы README_RU.txt и codex_brief.md с упоминанием интенсива.",
+      "impact": "Гарантированный desk-reject на любой double-blind конференции (NeurIPS/ICML/ICLR).",
+      "action": "Заменить автора на «Anonymous Authors», удалить \\date с названием интенсива, заменить GitHub URL на анонимную заглушку (Anonymous Repository) и исключить рабочие файлы (README_RU.txt, .vscode, codex_brief.md) из пакета подачи."
+    },
+    {
+      "id": "ISSUE-0010",
+      "domain": "Editorial",
+      "merged_local_ids": [
+        "ED-F-0002"
+      ],
+      "severity": "critical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "RED",
+      "title": "Фатальная ошибка компиляции LaTeX (неэкранированный символ &)",
+      "location": "SAPFIR_Paper_Overleaf/main.tex:35",
+      "summary": "Строка \\item \\textbf{Theoretical & Architectural Boundaries:} содержит неэкранированный &, что обрывает сборку tectonic/pdflatex с ошибкой Misplaced alignment tab character & (No pages of output).",
+      "impact": "Исходник статьи не собирается в PDF без правки.",
+      "action": "Заменить & на \\& в main.tex:35 и пересобрать PDF."
+    },
+    {
+      "id": "ISSUE-0011",
+      "domain": "Theory",
+      "merged_local_ids": [
+        "TH-F-0003"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Тавтологичность и смешение базиса/собственных значений в Предложении 2",
+      "location": "main.tex:86–88",
+      "summary": "Фраза «sharing eigenbasis {h_k}» смешивает базис и скалярные собственные значения; опущены допущения (квадратичный loss, h_k>=0, детерминированный GD, замороженные s_k, условие устойчивости η s_k h_k < 2), а неравенство является переписыванием L(w_T^off) < L(w_T^on) без связи SVD весов с гессианом.",
+      "impact": "Ослабляет математическую строгость и ценность Предложения 2.",
+      "action": "Переформулировать как точное следствие для квадратичной модели с явными допущениями и оговоркой, что это локальная мотивация, а не глобальная теорема для глубоких ReLU-сетей."
+    },
+    {
+      "id": "ISSUE-0012",
+      "domain": "Theory",
+      "merged_local_ids": [
+        "TH-F-0004"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Неполная математическая спецификация Eq. (1) и преобразований Random-D / Balance-D",
+      "location": "main.tex:69,76–79",
+      "summary": "В Eq. (1) не указано тонкое SVD (r=min(m,n)) и знак ε > 0; для Random-D не указано распределение D_i, а для Balance-D не приведена формула.",
+      "impact": "Затрудняет формальную проверку размерностей и воспроизведение диагональных вмешательств.",
+      "action": "Добавить явное указание тонкого SVD, ε=10^-3 и однострочные формулы Random-D и Balance-D."
+    },
+    {
+      "id": "ISSUE-0013",
+      "domain": "Algorithms",
+      "merged_local_ids": [
+        "ALG-F-0004",
+        "REP-F-0005"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Отсутствующие алгоритмические спецификации и гиперпараметры в Methodology",
+      "location": "main.tex:73–80,91–94",
+      "summary": "Не описаны ключевые детали реализации: STR_NormMatched (сухой прогон Adam для матчинга ||ΔW||_F), STR_Shuffled_NM, Auto-Trigger (β=0.9, ema_var_0=0.01, floor 1e-4, lockout, probe batch 256), ε=10^-3, reshape 4D-свёрток, окно K по бенчмаркам, AdamO factor 4.0 и wide-matrix ветка, AdamW wd=1e-2, z-score препроцессинг, определения κ(W) и Dead ReLU.",
+      "impact": "Невозможно точно воспроизвести эксперименты только по тексту статьи без чтения кода.",
+      "action": "Добавить компактную таблицу гиперпараметров и псевдокод STR + Auto-Trigger в Appendix."
+    },
+    {
+      "id": "ISSUE-0014",
+      "domain": "Algorithms",
+      "merged_local_ids": [
+        "ALG-F-0005(scope/A_online)"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Незаявленное различие области слоёв (R4 vs R1–R3) и формулы A_online",
+      "location": "main.tex:68–79",
+      "summary": "В R4 вмешательства применяются только к скрытым слоям, а в R1–R3 STR/AdamO применяются ко всем матричным слоям, включая выходную голову. Формула A_online (L71) задана как невзвешенное среднее по батчам, а в коде вычисляется взвешенно по примерам (online_correct/online_total).",
+      "impact": "Локальное расхождение текста с кодом.",
+      "action": "Уточнить область применения слоёв для R4 vs R1–R3 и исправить формулу A_online на взвешенную по примерам."
+    },
+    {
+      "id": "ISSUE-0015",
+      "domain": "Practice",
+      "merged_local_ids": [
+        "EXP-F-0006"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Отсутствуют маркеры направления метрик (↑ / ↓) в Таблицах 1 и 2",
+      "location": "main.tex:105–130,141–159",
+      "summary": "В заголовках столбцов Таблицы 1 (R, κ(W)) и Таблицы 2 (Mean Acc, Last-5 Acc, Dead, κ(W)) отсутствуют стрелки направления «лучше выше / лучше ниже».",
+      "impact": "Снижает читаемость таблиц.",
+      "action": "Добавить (↑) для Acc/R и (↓) для Dead/κ(W) в заголовки обеих таблиц."
+    },
+    {
+      "id": "ISSUE-0016",
+      "domain": "Practice",
+      "merged_local_ids": [
+        "EXP-F-0007"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Смешанные единицы ДИ в Таблице 1, пропуски ±std в Таблице 2 и ddof=0 при n=3",
+      "location": "main.tex:105–159; fig2_temporal_complementarity.pdf; fig4_topic1_factorial.pdf",
+      "summary": "В Таблице 1 рядом с R (%) указан 95% ДИ сырой разности точности (±pp) без указания самой разности; в строках L118–126 ДИ опущены; в Таблице 2 ±std отсутствует в 6 из 10 строк; на Fig. 2a/4 нет error bars; в R1–R3 используется смещённое std (ddof=0) по 3 сидам.",
+      "impact": "Затрудняет оценку статистической значимости различий.",
+      "action": "Разделить R (%) и ΔAcc (pp ± 95% CI) в Таблице 1, дописать ±std во все строки Таблицы 2 и указать ddof=1 (или прямо обозначить population std по 3 сидам)."
+    },
+    {
+      "id": "ISSUE-0017",
+      "domain": "Practice",
+      "merged_local_ids": [
+        "EXP-F-0009"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Локальные неточности в цифрах и подписях (Elem/Neuron, ReDo, 360 vs 340+20, Muon -6.1 pp)",
+      "location": "main.tex:22,147–148,178",
+      "summary": "В Таблице 2 L148 строка Elem/Neuron приводит только Neuron; в L147 ReDo f5=0.6663 не попадает в 0.667–0.670; в Abstract «360 probe runs (19 interventions)» — это 340 probe + 20 aging (15 веток на shallow, 19 на deep); на Fig. 3a падение Muon -6.1 pp — это self-drop (f3→l3), а не разница с Adam (-5.4 pp); в Fig. 3b не упомянут более низкий Mean Acc у Hybrid (0.428 vs AdamO 0.482).",
+      "impact": "Мелкие числовые несостыковки, заметные при внимательной проверке.",
+      "action": "Точечно поправить все 5 формулировок по исходным логам."
+    },
+    {
+      "id": "ISSUE-0018",
+      "domain": "Reproducibility",
+      "merged_local_ids": [
+        "REP-F-0004"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Неполное описание вычислительных ресурсов (нет числа GPU и суммарных часов)",
+      "location": "main.tex:91,200",
+      "summary": "Указаны 4 модели GPU и суммарная стоимость $0.653, но не указано число GPU на прогон (1 GPU), соответствие GPU↔раунд и суммарное время (8.273 shard-hours по логам).",
+      "impact": "Неполное соответствие чеклисту воспроизводимости.",
+      "action": "Добавить 1–2 строки с разбивкой «1 GPU на раунд, модель GPU, длительность в часах»."
+    },
+    {
+      "id": "ISSUE-0019",
+      "domain": "Reproducibility",
+      "merged_local_ids": [
+        "REP-F-0006"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Захардкоженный seed=777 в Random-D и отсутствие вспомогательных скриптов/requirements",
+      "location": "experiments/run_topic1_factorial.py:201; experiments/run_experiments.py:19–20",
+      "summary": "Random-D использует фиксированный manual_seed(777) для всех 5 сидов (одна и та же диагональная матрица D); в run_experiments.py стоит download=False; в репо нет скриптов генерации графиков и requirements.txt.",
+      "impact": "Снижает статистическую независимость Random-D между сидами и удобство воспроизведения.",
+      "action": "Задокументировать фиксированный D в Random-D (или привязать к seed при перепрогоне), добавить requirements.txt и скрипт генерации графиков."
+    },
+    {
+      "id": "ISSUE-0020",
+      "domain": "Literature",
+      "merged_local_ids": [
+        "LIT-F-0001"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Неверные метаданные записи kastner2026singularclip в references.bib",
+      "location": "SAPFIR_Paper_Overleaf/references.bib:1–7",
+      "summary": "Указано author = {Kastner, et al.} и неточное название. Реальные метаданные arXiv:2608.18319: Tyler Kastner, Nimrod De La Vega, Amir-massoud Farahmand — «SingularClip: Preventing Spectral Collapse to Maintain Plasticity in Continual and Reinforcement Learning» (2026).",
+      "impact": "Искажает библиографическую ссылку на ключевую работу-мотивацию.",
+      "action": "Исправить авторов и точное название в references.bib."
+    },
+    {
+      "id": "ISSUE-0021",
+      "domain": "Literature",
+      "merged_local_ids": [
+        "LIT-F-0003"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Отсутствие цитирования Muon и неиспользованные записи Adam/AdamW в тексте",
+      "location": "main.tex:35,178; references.bib",
+      "summary": "Muon упоминается в тексте и Fig. 3 без цитирования (Jordan et al., 2024); kingma2015adam и loshchilov2019adamw есть в references.bib, но ни разу не процитированы через \\cite в main.tex (как и pennington2017isometry).",
+      "impact": "Нарушает аккуратность цитирования.",
+      "action": "Добавить \\cite{kingma2015adam,loshchilov2019adamw}, процитировать Jordan et al. (2024) при упоминании Muon и удалить неиспользуемые записи."
+    },
+    {
+      "id": "ISSUE-0022",
+      "domain": "Literature",
+      "merged_local_ids": [
+        "LIT-F-0004"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "supported",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Неполное позиционирование относительно Dinh et al. (2017), NaP и Shrink-and-Perturb",
+      "location": "main.tex:39–55,185",
+      "summary": "Результат Scale-Down (+75.4% при Δf=0) не связан с классической работой Dinh et al. (ICML 2017) о положительной масштабной инвариантности ReLU и с NaP (Lyle et al., 2024); не упомянуты Shrink-and-Perturb (Ash & Adams, NeurIPS 2020) и Lyle et al. (ICML 2023).",
+      "impact": "Рецензенты-эксперты по пластичности ожидают этих ссылок в Related Work и Discussion.",
+      "action": "Добавить 2–3 предложения и соответствующие записи в references.bib."
+    },
+    {
+      "id": "ISSUE-0023",
+      "domain": "Narrative",
+      "merged_local_ids": [
+        "NAR-F-0002",
+        "EXP-F-0008"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Отсутствие связного текста в Секции 5 (Results) и неопубликованные заявленные эксперименты",
+      "location": "main.tex:93–94,97–180",
+      "summary": "Подсекции 5.1, 5.2 и 5.3 содержат 0 предложений основного текста (только заголовки, 2 таблицы и 4 графика). Заявленные в Секции 3 6-layer MLP, continual Permuted MNIST и Cyclic Permuted MNIST вообще не представлены в Секции 5.",
+      "impact": "Раздел Results выглядит как черновик без анализа; создаётся впечатление сокрытия невыгодных результатов (Depth-6, Cyclic PMNIST).",
+      "action": "Написать по 1–2 плотных абзаца в 5.1, 5.2 и 5.3 с явными \\ref на таблицы/рисунки и добавить краткие итоги по Depth-6 и Cyclic PMNIST."
+    },
+    {
+      "id": "ISSUE-0024",
+      "domain": "Narrative",
+      "merged_local_ids": [
+        "NAR-F-0003"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Отсутствует содержательная объясняющая схема (conceptual diagram) в основном тексте",
+      "location": "main.tex:97–180",
+      "summary": "Все 4 рисунка в статье — графики метрик; нет наглядной схемы, объясняющей 2×2 факторный дизайн (вращение U,V vs клиппинг Σ vs function-preserving rescaling) и механизм STR.",
+      "impact": "Снижает интуитивную понятность статьи с первого прочтения.",
+      "action": "Добавить компактную Figure 1 (схему 2×2 вмешательств и STR) либо чётко выстроить визуальный обзор."
+    },
+    {
+      "id": "ISSUE-0025",
+      "domain": "Narrative",
+      "merged_local_ids": [
+        "NAR-F-0004"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Нет вводных обзоров в Секциях 4–5 и ссылок на секции рядом со списком вкладов",
+      "location": "main.tex:32–36,56,97",
+      "summary": "Секции 4 и 5 имеют по 3 подсекции, но не содержат вводного абзаца-навигатора; в списке вкладов (L33–35) нет ссылок вида (Section 5.1).",
+      "impact": "Ухудшает навигацию по тексту.",
+      "action": "Добавить 2–3-строчные преамбулы в Секции 4 и 5 и ссылки (Sec. X.Y) в список вкладов."
+    },
+    {
+      "id": "ISSUE-0026",
+      "domain": "Narrative",
+      "merged_local_ids": [
+        "NAR-F-0005"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Внутренний рабочий жаргон (Topic 1, P0, H1–H11, Round 1–4) в тексте и графиках",
+      "location": "main.tex:129,144–155,163–178; fig1–fig4",
+      "summary": "В статье и на графиках остались внутренние коды экспериментов (Topic 1, P0, H1–H11, Round 1–4, shallow_rl, deep_pm) без расшифровки.",
+      "impact": "Выдаёт черновой/внутренний характер работы.",
+      "action": "Заменить все внутренние коды на содержательные научные названия (например, «Dose-Response», «Norm-Matched Control», «Shallow Random-Label»)."
+    },
+    {
+      "id": "ISSUE-0027",
+      "domain": "Narrative",
+      "merged_local_ids": [
+        "NAR-F-0006"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Нераскрытое нарративное противоречие между провалом разового STR (R4) и успехом континуального STR+AdamO (R1–R3)",
+      "location": "main.tex:118–125,182–190",
+      "summary": "В Раунде 4 разовый STR на состаренном чекпоинте даёт -9.8%, -12.8%, 0.0%, -37.2%, а в Раундах 1–3 континуальный STR+AdamO даёт сильный прирост. Причина (превентивный рекрутинг на каждом переходе vs неспособность оживить уже мёртвый чекпоинт без AdamO) объяснена лишь бегло; не объяснено R > 100% в Таблице 1.",
+      "impact": "Создаёт кажущееся противоречие между двумя половинами статьи.",
+      "action": "Явно сформулировать этот мост в Section 5.2 / Discussion (preventive recruiting vs post-mortem revival) и пояснить смысл R > 100% (переобучение/превосходство над Fresh-инициализацией)."
+    },
+    {
+      "id": "ISSUE-0028",
+      "domain": "Notation",
+      "merged_local_ids": [
+        "NOT-F-0001"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Отсутствуют маркеры «(ours)» в таблицах, графиках и сравнительной прозе",
+      "location": "main.tex:105–180; fig1–fig4",
+      "summary": "Ни в Таблицах 1–2, ни на рисунках 1–4, ни в ключевых сравнительных фразах методы авторов (STR, Hybrid STR+AdamO, Auto-Trigger) не помечены явно как (ours).",
+      "impact": "Затрудняет мгновенное отделение предлагаемых методов от бейзлайнов.",
+      "action": "Добавить (ours) к STR и Hybrid в Таблицах 1–2 и подписях к графикам."
+    },
+    {
+      "id": "ISSUE-0029",
+      "domain": "Notation",
+      "merged_local_ids": [
+        "NOT-F-0002",
+        "NOT-F-0003",
+        "NOT-F-0004",
+        "NOT-F-0005",
+        "NOT-F-0006"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Перегрузка символов (σ, T, K), неопределённые размерности и разнобой названий методов",
+      "location": "main.tex:58–88,105–180",
+      "summary": "Символы σ (std loss vs singular values σ_k), T (число задач vs шаги GD в Prop. 2) и K (эпохи vs шаги в Prop. 2) перегружены; не заданы размерности матриц и правило агрегации скалярного κ(W) по слоям; варианты метода называются по-разному (STR / STR raw / STR NM / STR (NM)).",
+      "impact": "Снижает чистоту математической нотации.",
+      "action": "Развести символы (например, s_loss вместо σ в триггере; N_steps, K_steps в Prop. 2), определить κ(W) и унифицировать названия вариантов."
+    },
+    {
+      "id": "ISSUE-0030",
+      "domain": "Editorial",
+      "merged_local_ids": [
+        "ED-F-0003",
+        "ED-F-0004",
+        "ED-F-0005",
+        "ED-F-0006",
+        "ED-F-0007",
+        "ED-F-0008",
+        "ED-F-0009"
+      ],
+      "severity": "noncritical",
+      "state": "open",
+      "confidence": "confirmed",
+      "is_new_this_run": false,
+      "color": "YELLOW",
+      "title": "Комплексные дефекты вёрстки: 0 \\ref, обрезка Таблицы 2 (76.9 pt), наложения на всех 4 графиках",
+      "location": "main.tex:39–200; fig1–fig4",
+      "summary": "Нет ни одного \\label/\\ref для 3 таблиц и 4 рисунков; Таблица 2 вылезает за правое поле на 76.9 pt (обрезая столбец κ(W)), а Reproducibility — на 64.5 pt; на всех 4 графиках легенды или error bars перекрывают подписи цифр (+65%, +117%, 0.48/0.68, 0.47/0.38); в библиографии дублируется заголовок References; встречаются Markdown-бэктики (L64) и 13 коротких последних строк (<50%).",
+      "impact": "Существенно портит визуальное впечатление от PDF.",
+      "action": "Добавить \\label/\\ref, обернуть Таблицу 2 в \\resizebox{\\linewidth}{!}{...}, перегенерировать fig1–fig4 с чистым расположением легенд и подписей, убрать дубль заголовка References и бэктики."
+    }
+  ]
+}
