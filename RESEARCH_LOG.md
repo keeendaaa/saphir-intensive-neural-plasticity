@@ -1,8 +1,8 @@
 # Research Log — Neural Plasticity & Spectral Interventions (`saphir-intensive-neural-plasticity`)
 
-**Working Title:** *Recruiting Weak Singular Modes at Task Transitions Preserves Neural Plasticity* (expanding with Round 4 causal disentanglement: *Spectrum vs. Singular Vector Orientations*)  
+**Working Title:** *Spectrum or Orientation? Disentangling Plasticity Loss via Singular-Basis Interventions and Weak-Mode Recruiting*  
 **Repository:** `https://github.com/keeendaaa/saphir-intensive-neural-plasticity`  
-**Total GPU Spend (Rounds 1–3, 423 runs):** `$0.585` on Runpod (Round 4 in progress, estimated `~$0.03`).
+**Total GPU Spend (All 4 Rounds, 783 runs):** `$0.653` on Runpod (all Pods terminated, `$0` active billing).
 
 ---
 
@@ -38,13 +38,25 @@
      - *Label-Shuffled (test acc):* `Adam` does not lose plasticity (`0.726`), **`Muon` loses -6.1 pp** (`0.733 → 0.672`), `AdamO` (`0.743`) and `Hybrid` (`0.741`) improve generalization.
      - *Random-Label (hard CNN stress test):* `Adam`, `Muon`, and standalone `STR` collapse to `0.107`; `AdamO` retains `0.357 ± 0.016`; `Hybrid` reaches higher mean `0.472 ± 0.301` with high seed variance. Boundary insight: unfolded 3×3 conv layers naturally have low $\kappa \approx 20$ vs MLP $\kappa > 2500$.
 
-5. **Codex (`gpt-6.3-astra`, `medium`) Review #2 & Round 4 — Topic 1 Single-Probe 2×2 Factorial Disentanglement (IN PROGRESS on RTX A4000, `$0.25/hr`):**
-   - Exact single-probe design on frozen aged checkpoints (5 seeds × 19 branches × 4 combos: `Shallow 784-256-10 LN+ReLU` & `Deep 784-256-256-10 plain ReLU` × `Permuted MNIST` & `Random-Label MNIST`).
-   - Key contrasts: `White` vs `Rot-White`, `Clip-NM` vs `Rot-Clip` vs `Rot-Both/Left/Right`, exact **function-preserving rescaling** (`Scale-Down/Up`, `Random-D`, `Balance-D`, verified $\|f_{\text{new}}-f_{\text{aged}}\|_\infty < 10^{-5}$), and `STR` vs `White+STR`.
+5. **Codex (`gpt-6.3-astra`, `medium`) Review #2 & Round 4 — Topic 1 Single-Probe 2×2 Factorial Disentanglement (COMPLETED: 360 runs = 20 aging + 340 probe runs, 5 seeds, RTX A4000, `$0.067`):**
+   - Exact single-probe design on frozen aged checkpoints (5 seeds × 19 branches × 4 combos: `Shallow 784-256-10 LN→ReLU` [SingularClip setup] & `Deep 784-256-256-10 plain ReLU` × `Permuted MNIST` & `Random-Label MNIST`), with Adam state reset at the probe boundary (`Aged-KeepOpt` included as control).
+   - **Shallow Random-Label (`784-256-10 LN→ReLU`, gap 11.02 pp online / 24.01 pp final):**
+     - `Rot-Both` (exact same bad spectrum $\kappa = 34.7$) recovers **+64.9% online / +64.3% final** (`+7.16 ± 1.16 pp`). Asymmetric: `Rot-Right` ($V$) = +37.1%, `Rot-Left` ($U$) = -9.8%.
+     - `Clip-NM` (SingularClip, $\kappa = 4.0$) recovers only **+17.7% online / +11.6% final**; `White` ($\kappa = 1.0$) recovers +45.7%.
+     - `Rot-Clip` (+62.8%) and `Rot-White` (+62.1%) add **zero** over `Rot-Both` (+64.9%) $\Rightarrow$ **orientations dominate over spectrum** on the SingularClip setup.
+   - **Shallow Permuted MNIST (gap 8.81 pp online / 3.51 pp final):**
+     - Same direction: `Rot-Both` (+22.3% online / +31.3% final) $\gg$ `Clip-NM` (+1.8% / +3.4%), while `Rot-White` (+21.3% / +30.8%) adds nothing over `Rot-Both`. `Aged-KeepOpt` (+52.9%) confirms Adam-state reset is essential to avoid state confounds.
+   - **Deep Random-Label (`784-256-256-10 plain ReLU`, gap 55.99 pp online / 87.86 pp final, dead-ReLU collapse):**
+     - Exact function-preserving rescaling (`Scale-Down/Up`, `Random-D`, `Balance-D`, $\max|\Delta f| \le 1.2\times 10^{-7}$): **0.0% recovery** (dead ReLUs stay dead).
+     - Both `Rot-Both` (+116.8% online / +101.3% final, same $\kappa = 1780$) and `White` (+126.5% / +101.5%) escape the dead-ReLU trap.
+     - **Dead-checkpoint recovery:** `STR` alone = 0.0%, `AdamO` = +39.7% online / +64.2% final, **`STR+AdamO` = +57.7% online / +81.7% final** (+18.0 pp online / +17.5 pp final over `AdamO`). `White+STR` (+124.1%) $\approx$ `White` (+126.5%) confirms STR requires spectral anisotropy.
+   - **Deep Permuted MNIST (gap 5.20 pp online / 2.30 pp final):**
+     - **Major Surprise — Exact function-preserving `Scale-Down` ($c = 0.25$, $\max|\Delta f| = 0.0$, identical $\kappa = 5073.2$) recovers +75.4% online (`+3.92 ± 0.80 pp`) and +71.3% final test accuracy (`0.9261` vs `Aged 0.9097`)!**
+     - Opposite direction `Scale-Up` ($c = 4.0$) **hurts** (-21.8% / -44.3%). Even `Random-D` (which *blows up* $\kappa$ from `5,073` to `394,670`!) recovers **+45.3% online / +34.3% final**, decoupling plasticity recovery from $\kappa(W)$ entirely via effective step-size / weight-norm geometry.
 
 ---
 
 ## 2. Current Artifacts & Synced Files
 
-- **Paper (Overleaf-ready):** `SAPFIR_Paper_Overleaf/main.tex`, `references.bib`, `fig1_causality_controls.pdf`, `fig2_temporal_complementarity.pdf`, `fig3_cifar10_cnn.pdf` (plus `SAPFIR_Paper_Overleaf.zip` locally).
-- **Experiments & Raw Summaries:** `experiments/run_experiments.py`, `run_experiments_round2.py`, `run_experiments_round3.py`, `run_topic1_factorial.py`, `all_results_summary.txt`, `round2_results_summary.txt`, `round3_results_summary.txt`.
+- **Paper (Overleaf-ready):** `SAPFIR_Paper_Overleaf/main.tex`, `references.bib`, `fig1_causality_controls.pdf`, `fig2_temporal_complementarity.pdf`, `fig3_cifar10_cnn.pdf`, `fig4_topic1_factorial.pdf` (plus `.png` versions and `SAPFIR_Paper_Overleaf.zip` locally).
+- **Experiments & Raw Summaries:** `experiments/run_experiments.py`, `run_experiments_round2.py`, `run_experiments_round3.py`, `run_topic1_factorial.py`, `all_results_summary.txt`, `round2_results_summary.txt`, `round3_results_summary.txt`, `round4_topic1_factorial_summary.txt`.

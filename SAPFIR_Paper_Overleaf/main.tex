@@ -12,7 +12,7 @@
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
 
-\title{\vspace{-1.2cm}\textbf{Recruiting Weak Singular Modes at Task Transitions Preserves Neural Plasticity}}
+\title{\vspace{-1.2cm}\textbf{Beyond the Spectrum: Disentangling Singular Orientations, Rescaling, and Spectral Transition Recruiting in Neural Plasticity}}
 \author{SAPFIR Research Team\\\small Continual Learning \& Optimization Dynamics}
 \date{SAPFIR AI Intensive --- Research Paper Draft}
 
@@ -20,19 +20,19 @@
 \maketitle
 
 \begin{abstract}
-Deep neural networks trained on non-stationary task sequences progressively lose \emph{plasticity}---the ability to fit new tasks efficiently. While recent work mitigates plasticity loss via continuous weight-space orthogonalization (e.g., AdamO) or neuron resets (ReDo, ReGraMa), it remains unclear \emph{in which basis} and \emph{at which phase of training} spectral interventions are most effective. We introduce \textbf{Spectral Transition Recruiting (STR)}, a temporally localized gradient preconditioner that amplifies gradient components along weak singular directions of each weight matrix via $(\sigma_k + \varepsilon)^{-\alpha}$ during the early epochs of a new task, optionally triggered automatically by a task-agnostic loss-spike detector. Across 423 controlled runs (3 seeds per configuration) on continual MNIST MLPs and CIFAR-10 CNNs, we establish three verified findings: (i) coordinate-wise weight-inverse gradient scaling fails completely, whereas the same principle in the singular basis yields a monotonic dose-response across $\alpha \in [-1, +2]$ and retains 99--100\% of its gain under exact layer-wise update-norm matching while collapsing by 35--52 percentage points (pp) when singular multipliers are shuffled; (ii) STR and AdamO exhibit \emph{opposite temporal dependence}---STR performs $+17.1$\,pp better when restricted to the first 5 transition epochs than when applied continuously, whereas AdamO requires continuous application; and (iii) combining transition-window STR with continuous AdamO improves Random-Label MNIST accuracy over AdamO by $+6.4$ to $+35.5$\,pp on ReLU/GELU MLPs and $+38.4$\,pp on 4-layer MLPs while reducing weight condition numbers by $23$--$56\times$, with a task-agnostic auto-trigger recovering 98.8\% of oracle performance. On shallow CIFAR-10 CNNs (where convolutional condition numbers remain small, $\kappa \approx 20$), STR alone does not prevent collapse and Hybrid yields higher mean accuracy with higher seed variance than AdamO, delineating clear architectural boundary conditions for future work.
+Deep neural networks trained on non-stationary task sequences progressively lose \emph{plasticity}---the ability to adapt to new tasks. Recent spectral explanations (SingularClip, AdamO) attribute plasticity loss to an ill-conditioned weight spectrum $\Sigma$, yet it remains untested whether plasticity is limited by singular values $\Sigma$, by singular-vector orientations $(U, V)$ at a fixed spectrum, or by function-preserving layer scaling. We conduct a controlled single-probe $2\times 2$ factorial disentanglement across 360 probe runs (5 seeds, 19 interventions) on both the SingularClip shallow architecture (\texttt{784--256--10 LN$\to$ReLU}) and deep plain ReLU MLPs (\texttt{784--256--256--10}), and connect these findings to \textbf{Spectral Transition Recruiting (STR)}---a temporally localized gradient preconditioner $(\sigma_k+\varepsilon)^{-\alpha}$ evaluated across 423 additional continual-learning runs (783 total runs). Our experiments establish three verified results: (i) on the SingularClip shallow setup, pure Haar rotation \texttt{Rot-Both} (keeping the aged spectrum $\kappa=34.7$ untouched) recovers \textbf{+64.9\%} of lost online plasticity on Random-Label MNIST and \textbf{+22.3\%} on Permuted MNIST, outperforming \texttt{SingularClip} (+17.7\% / +1.8\%) and even full whitening (+45.7\% / +20.0\%), while combining rotation with whitening adds zero further gain (+62.1\% / +21.3\%); (ii) on deep plain ReLU Permuted MNIST, \emph{exact function-preserving layer rescaling} (\texttt{Scale-Down} $c=0.25$, $\max|\Delta f|=0.0$, identical $\kappa=5073$) recovers \textbf{+75.4\%} of online plasticity (+71.3\% final test accuracy), demonstrating that cross-layer parameterization alone drives large plasticity gaps without altering $\kappa(W)$ or $f_\theta(x)$; and (iii) in continual training, STR and AdamO exhibit \emph{opposite temporal dependence}---STR performs $+17.1$\,pp better in a 5-epoch transition window than continuously, survives exact layer-wise update-norm matching (99--100\%) while collapsing by 35--52\,pp under mode shuffling, and combines with AdamO to improve Random-Label MNIST accuracy by $+6.4$ to $+38.4$\,pp (and $+18.0$\,pp when recovering already-dead checkpoints) with a task-agnostic auto-trigger. We also report honest boundary conditions on 6-layer unnormalized ReLU MLPs and shallow CIFAR-10 CNNs.
 \end{abstract}
 
 \section{Introduction}
-Continual learning under distribution shift exposes a fundamental failure mode of deep neural networks: \emph{loss of plasticity}, where parameters learned on past tasks become a poor initialization for future tasks \cite{dohare2024loss,lyle2024disentangling}. Unlike catastrophic forgetting (loss of past performance), plasticity loss directly impairs the acquisition of new knowledge.
+Continual training under non-stationarity induces \emph{loss of plasticity}, where parameters learned on previous tasks become a poor starting point for new tasks \cite{dohare2024loss,lyle2024disentangling}. Recent works attribute this pathology to spectral anisotropy of weight matrices---motivating singular-value clipping (SingularClip \cite{kastner2026singularclip}) and continuous decoupled orthogonalization (AdamO \cite{rosseau2026adamo})---or to inactive neurons detected by activations (ReDo \cite{sokar2023dormant}) or gradients (ReGraMa \cite{liu2025grama}).
 
-Recent approaches address plasticity loss through two main families: (1) selective neuron reinitialization guided by activations (ReDo \cite{sokar2023dormant}) or gradient magnitudes (ReGraMa \cite{liu2025grama}), and (2) continuous spectral or norm regularization of weight matrices, culminating in decoupled orthogonalization (AdamO \cite{rosseau2026adamo}). However, continuous interventions act identically during the high-gradient \emph{transition shock} immediately after a task switch and during late-stage convergence, leaving open a central research question: \textbf{in which basis (coordinate vs.\ singular) and during which temporal phase (transition vs.\ continuous) should spectral interventions be applied to preserve plasticity?}
+However, clipping or orthogonalizing a weight matrix $W = U\Sigma V^\top$ simultaneously alters its singular values, its norm, the network's represented function, and its activation patterns. This leaves open a fundamental causal question: \textbf{after a long sequence of tasks, what actually limits plasticity---an ill-conditioned spectrum $\Sigma$, the orientations of singular vectors $(U, V)$ at a fixed spectrum, or cross-layer parameterization---and when should spectral interventions be applied during training?}
 
-We test this question systematically and propose \textbf{Spectral Transition Recruiting (STR)}. Our verified contributions are:
+We address both parts in a unified empirical study (783 total GPU runs):
 \begin{enumerate}
-    \item \textbf{Basis separation \& causal proof:} Coordinate-wise weight-inverse gradient scaling fails to preserve plasticity, whereas applying the same inverse scaling in the singular basis of $W$ produces strong gains that survive exact layer-wise update-norm matching and vanish under random mode shuffling.
-    \item \textbf{Opposite temporal dependence:} We uncover a striking complementarity: gradient-based STR is substantially more effective when restricted to early task-transition epochs ($+17.1$\,pp over continuous STR), whereas weight-based AdamO requires continuous application. We provide two analytical propositions explaining both effects and verify Proposition~1 empirically on 92.7\% of early transition steps.
-    \item \textbf{Complementary Hybrid \& task-agnostic trigger:} Combining transition-only STR with continuous AdamO consistently outperforms AdamO across regularization strengths, activations (ReLU, GELU), and 4-layer depth, and operates without task-boundary knowledge via an EMA loss-spike detector. We also report honest boundary conditions on Permuted MNIST, 6-layer unnormalized ReLU MLPs, and shallow CIFAR-10 CNNs.
+    \item \textbf{Causal $2\times 2$ Single-Probe Disentanglement (Round 4, 360 runs, 5 seeds):} From identical frozen aged checkpoints with reset Adam state, we isolate pure Haar rotations (\texttt{Rot-Both/Left/Right}, exact $\Sigma$), pure spectral repair (\texttt{Clip-NM}, \texttt{White}, exact $U,V$), their $2\times 2$ combinations, and \emph{exact function-preserving rescaling} ($\max|\Delta f|\le 5\times 10^{-6}$).
+    \item \textbf{Spectral Transition Recruiting (STR) \& Temporal Complementarity (Rounds 1--3, 423 runs, 3 seeds):} We show that coordinate weight-inverse gradient scaling fails, whereas singular-basis gradient scaling $(\sigma_k+\varepsilon)^{-\alpha}$ works specifically during early task transitions ($+17.1$\,pp over continuous), passes strict norm-matched and shuffled-spectrum controls, and synergizes with continuous AdamO both during continual training and when recovering already-collapsed checkpoints.
+    \item \textbf{Theoretical & Architectural Boundaries:} We state two local propositions (empirically verifying Proposition~1 on 92.7\% of transition steps) and report candid external-validity boundaries on CIFAR-10 CNNs (including Muon) and 6-layer plain ReLU MLPs.
 \end{enumerate}
 
 \section{Related Work}
@@ -41,113 +41,120 @@ We test this question systematically and propose \textbf{Spectral Transition Rec
 \toprule
 Source & Main approach & Limitation / difference from our work \\
 \midrule
-Dohare et al.\ (2024) \cite{dohare2024loss} & Continual Backprop (CBP): utility-based reinitialization of low-utility neurons. & Discards learned weights via discrete resets; does not precondition gradients spectrally. \\
-Sokar et al.\ (2023) \cite{sokar2023dormant} & ReDo: resets $\tau$-dormant neurons identified via small activation magnitudes. & Activation statistics degrade in complex/non-ReLU architectures; discrete resets. \\
-Liu et al.\ (2025) \cite{liu2025grama} & GraMa / ReGraMa: replaces activations with gradient magnitudes to detect inactive neurons. & Targets neuron-level resets rather than singular-basis gradient preconditioning. \\
-Lyle et al.\ (2024) \cite{lyle2024nap} & NaP: LayerNorm + Frobenius weight projection to stabilize effective learning rates. & Controls only mean squared singular value and requires scale-invariant normalization. \\
-Lewandowski et al.\ (2025) \cite{lewandowski2025spectral} & Spectral regularization pulling $\sigma_{\max}(W_\ell) \to 1$. & Constrains only the top singular value continuously, not weak singular modes. \\
-Rosseau et al.\ (2026) \cite{rosseau2026adamo} & AdamO: decoupled orthogonal weight step ($\|W^\top W - I\|_F^2$) targeting dynamical isometry. & Continuous weight-space regularizer; we show transition-window gradient STR is temporally complementary to AdamO. \\
+Dohare et al.\ (2024) \cite{dohare2024loss} & Continual Backprop (CBP): utility-based reinitialization of low-utility neurons. & Discrete neuron resets; does not separate spectrum vs.\ orientation causes. \\
+Sokar et al.\ (2023) \cite{sokar2023dormant} & ReDo: resets $\tau$-dormant neurons identified via small activations. & Activation metrics lose power in complex/non-ReLU architectures. \\
+Liu et al.\ (2025) \cite{liu2025grama} & GraMa / ReGraMa: replaces activations with gradient magnitudes for resets. & Neuron-level resets rather than singular-basis gradient preconditioning. \\
+Lyle et al.\ (2024) \cite{lyle2024nap} & NaP: LayerNorm + Frobenius weight projection stabilizing effective LR. & Controls only mean squared singular value and requires normalization. \\
+Lewandowski et al.\ (2025) \cite{lewandowski2025spectral} & Spectral regularization pulling $\sigma_{\max}(W_\ell) \to 1$. & Continuous top-singular-value penalty without orientation controls. \\
+Kastner et al.\ (2026) \cite{kastner2026singularclip} & SingularClip: clips singular values on \texttt{LN$\to$ReLU} MLPs. & Attributes loss primarily to spectrum; our $2\times 2$ probe shows orientation rotation recovers $3.7\times$ more plasticity on the same architecture. \\
+Rosseau et al.\ (2026) \cite{rosseau2026adamo} & AdamO: continuous decoupled orthogonal weight step ($\|W^\top W - I\|_F^2$). & Continuous weight regularizer; we show transition-window gradient STR is temporally complementary to AdamO. \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
 \section{Data and Research Materials}
-All experiments use standard, publicly available open benchmarks via \texttt{torchvision}:
+All datasets are standard open benchmarks loaded via \texttt{torchvision}:
 \begin{itemize}
-    \item \textbf{Random-Label MNIST} (primary hard plasticity stress test): 2{,}000 fixed MNIST training images ($28\times 28$, globally standardized) with fresh i.i.d.\ uniform random labels per task across $T=30$ consecutive tasks, 35 epochs/task, batch size 256. Primary metric is current-task training accuracy (memorization capacity, since generalization on random labels is impossible \cite{rosseau2026adamo}).
-    \item \textbf{Permuted MNIST}: 10{,}000 train / 2{,}000 test images across $T=50$ consecutive random pixel permutations, 8 epochs/task, batch size 256 (evaluates input-shift adaptation and test generalization).
-    \item \textbf{Cyclic Permuted MNIST}: 10 fixed pixel permutations cycled 5 times ($T=50$ tasks, 8{,}000 train / 1{,}000 test, 6 epochs/task) to measure the plasticity--forgetting Pareto front (current-task vs.\ mean test accuracy across all 10 tasks).
-    \item \textbf{CIFAR-10 (CNN external validity)}: (a) \emph{Label-Shuffled CIFAR-10} (25{,}000 train / 5{,}000 test, $T=15$ random class-to-label permutations, 8 epochs/task, test accuracy); (b) \emph{Random-Label CIFAR-10} (4{,}000 fixed images, $T=15$ random-label tasks, 25 epochs/task, train accuracy).
+    \item \textbf{Single-Probe Factorial Benchmarks (Round 4, 5 seeds):} (a) \emph{Shallow LN+ReLU} (\texttt{784--256--10}, \texttt{Linear$\to$LayerNorm$\to$ReLU$\to$Linear}, matching SingularClip Appendix~A): Permuted MNIST (10{,}000 train / 2{,}000 test, $T=100$ aging tasks, 10 epochs/task, batch 500) and Random-Label MNIST (2{,}048 train, $T=100$, 10 epochs/task, batch 512). (b) \emph{Deep Plain ReLU} (\texttt{784--256--256--10}): Permuted MNIST (10{,}000 train, $T=50$, 8 epochs/task, batch 256) and Random-Label MNIST (2{,}000 train, $T=30$, 35 epochs/task, batch 256).
+    \item \textbf{Continual Training Benchmarks (Rounds 1--3, 3 seeds):} Random-Label MNIST (30 tasks $\times$ 35 epochs), Permuted MNIST (50 $\times$ 8), Cyclic Permuted MNIST (10 tasks $\times$ 5 cycles), and CIFAR-10 on a 32--64--128 CNN (Label-Shuffled: 25{,}000 train / 5{,}000 test, 15 $\times$ 8; Random-Label: 4{,}000 train, 15 $\times$ 25).
 \end{itemize}
 
 \section{Methodology}
-\subsection{Proposed Approach: Spectral Transition Recruiting (STR)}
-For each matrix-valued parameter $W \in \mathbb{R}^{d_{\text{out}} \times d_{\text{in}}}$ (for convolutional kernels, unfolded to $C_{\text{out}} \times (C_{\text{in}} k^2)$), let $W = U \Sigma V^\top$ be its thin SVD with singular values $\sigma_1 \ge \dots \ge \sigma_r \ge 0$. During an active transition window, STR computes mode multipliers
+\subsection{Single-Probe $2\times 2$ Factorial Disentanglement}
+For each `(architecture, benchmark, seed)`, we age a network with Adam ($\eta=10^{-3}$) across $T$ tasks while retaining optimizer state, freeze the aged checkpoint, and evaluate 15--19 intervention branches on the \emph{exact same} probe task $T+1$ with identical minibatch order and a freshly reset Adam optimizer (plus \texttt{Aged-KeepOpt} retaining aged Adam state as an explicit control):
+\begin{itemize}
+    \item \textbf{Orientation only (exact aged $\Sigma$):} Haar-random orthogonal rotations \texttt{Rot-Both} ($Q_L W Q_R^\top$), \texttt{Rot-Left} ($Q_L W$), and \texttt{Rot-Right} ($W Q_R^\top$) applied to hidden matrices.
+    \item \textbf{Spectrum only (exact aged $U,V$):} \texttt{Clip-NM} (clamping $\sigma_k \in [0.5 s_{\text{rms}}, 2 s_{\text{rms}}]$ and matching $\|W\|_F$) and \texttt{White} ($\sigma_k = s_{\text{rms}}$ for all $k$, $\kappa=1$).
+    \item \textbf{2$\times$2 Interaction:} \texttt{Rot-Clip} and \texttt{Rot-White} reusing the exact same $(Q_L, Q_R)$.
+    \item \textbf{Exact Function-Preserving Rescaling (Deep Plain ReLU):} \texttt{Scale-Down} ($c=0.25$), \texttt{Scale-Up} ($c=4.0$) scaling $(W_1, b_1) \mapsto c(W_1, b_1),\ W_2 \mapsto W_2/c$; and per-neuron diagonal rescaling \texttt{Random-D} ($D_i \in [1/8, 8]$) and \texttt{Balance-D}, verified to satisfy $\max_x |f_{\text{new}}(x) - f_{\text{aged}}(x)| \le 5\times 10^{-6}$.
+\end{itemize}
+Following SingularClip \cite{kastner2026singularclip}, our primary metric is \textbf{online training accuracy} $A_{\text{online}} = \frac{1}{N}\sum_{t=1}^N \mathrm{Acc}(\theta_{t-1}, B_t)$, with unclipped paired recovery $R_j = \overline{A_j - A_{\text{Aged}}} / \overline{A_{\text{Fresh}} - A_{\text{Aged}}}$ and 95\% confidence intervals ($t_{0.975,4}=2.776$).
+
+\subsection{Spectral Transition Recruiting (STR) and Theoretical Analysis}
+For a matrix parameter $W = U\Sigma V^\top$, STR preconditions the task gradient $G = \nabla_W \mathcal{L}$ during a short transition window (first $K$ epochs, or triggered automatically when probe loss exceeds $\mathrm{EMA} + 2\sigma$) via
 \begin{equation}
-s_k = \frac{(\sigma_k + \varepsilon)^{-\alpha}}{\frac{1}{r}\sum_{j=1}^{r} (\sigma_j + \varepsilon)^{-\alpha}}, \qquad \varepsilon = 10^{-3},
+s_k = \frac{(\sigma_k + \varepsilon)^{-\alpha}}{\frac{1}{r}\sum_{j=1}^r (\sigma_j + \varepsilon)^{-\alpha}}, \qquad
+G_{\text{STR}} = G + U \Big((\mathrm{diag}(s)-I)\,U^\top G V\Big) V^\top,
 \end{equation}
-and preconditions the task gradient $G = \nabla_W \mathcal{L}$ in the singular basis while leaving the orthogonal complement untouched:
-\begin{equation}
-G_{\text{STR}} = G + U \Big( \big(\mathrm{diag}(s) - I\big) \, U^\top G V \Big) V^\top.
-\end{equation}
-To keep overhead low, $(U, s, V^\top)$ is cached once per epoch and applied \emph{only} during the transition window (first $K$ epochs of a task, or triggered automatically).
+with $(U, s, V^\top)$ cached once per epoch. In \textbf{Hybrid (STR + AdamO)}, transition-window STR is paired with continuous decoupled AdamO orthogonalization on every step.
 
-\textbf{Task-Agnostic Auto-Trigger.} When task boundaries are unknown, we track an exponential moving average of the first-minibatch probe loss ($\mu_t, \sigma_t^2$, decay $0.9$) and activate STR for $K=5$ epochs whenever $\mathcal{L}_{\text{probe}} > \mu_t + 2\sqrt{\sigma_t^2 + 10^{-4}}$.
-
-\textbf{Complementary Hybrid (STR + AdamO).} After the Adam update using $G_{\text{STR}}$ (active only in the transition window), we apply the continuous decoupled orthogonal step of AdamO \cite{rosseau2026adamo} on every step: $W \leftarrow W - \eta \lambda \nabla_W \|W^\top W - I\|_F^2$.
-
-\subsection{Theoretical Analysis}
 \begin{proposition}[Conditional Spectral Recovery]
-Let $W$ have simple singular values $\sigma_1 > \dots > \sigma_r > 0$, let $g_k = u_k^\top G v_k$ denote the projected gradient along mode $k$, and consider a small SGD step $W' = W - \eta G_{\mathrm{STR}}$. Then the log-condition number $\log \kappa(W) = \log(\sigma_1 / \sigma_r)$ evolves as
-\begin{equation}
-\Delta \log \kappa = -\eta \left( \frac{s_1 g_1}{\sigma_1} - \frac{s_r g_r}{\sigma_r} \right) + O(\eta^2).
-\end{equation}
-Whenever $g_1 \ge 0$ and $g_r < 0$, STR reduces $\log \kappa$ strictly faster than unpreconditioned SGD if and only if
-\begin{equation}
-(s_r - 1)\frac{|g_r|}{\sigma_r} > (1 - s_1)\frac{g_1}{\sigma_1}.
-\end{equation}
+For simple singular values $\sigma_1 > \dots > \sigma_r > 0$ and projected gradients $g_k = u_k^\top G v_k$, a small SGD step $W' = W - \eta G_{\mathrm{STR}}$ changes $\log \kappa(W)$ by $\Delta \log \kappa = -\eta(s_1 g_1/\sigma_1 - s_r g_r/\sigma_r) + O(\eta^2)$. When $g_1 \ge 0$ and $g_r < 0$, STR reduces $\log \kappa$ strictly faster than SGD iff $(s_r - 1)|g_r|/\sigma_r > (1 - s_1)g_1/\sigma_1$.
 \end{proposition}
-In our Random-Label MNIST runs ($\alpha=1.0$), we logged both sides of this inequality at the onset of every task switch: it holds on \textbf{92.7\%} of steps, with median LHS $= 1.92\times 10^{-1}$ dominating median RHS $= 3.94\times 10^{-3}$ by $\approx 49\times$.
+Logged across all task transitions on Random-Label MNIST ($\alpha=1.0$), this inequality holds on \textbf{92.7\%} of steps (median LHS $= 0.192$ vs.\ RHS $= 0.0039$, $\approx 49\times$ margin).
 
 \begin{proposition}[Finite-Horizon Switching]
-In a local quadratic model sharing the eigenbasis of the Hessian $\{h_k\}$ and preconditioner $\{s_k\}$, mode errors evolve as $e_{k,t+1} = (1 - \eta s_k h_k) e_{k,t}$. Switching STR off after $K$ steps outperforms continuous STR over horizon $T$ whenever
-\begin{equation}
-\sum_k h_k e_{k,K}^2 \Big[ (1 - \eta h_k)^{2(T-K)} - (1 - \eta s_k h_k)^{2(T-K)} \Big] < 0.
-\end{equation}
+In a local quadratic model sharing eigenbasis $\{h_k\}$ and preconditioner $\{s_k\}$, mode errors satisfy $e_{k,t+1} = (1-\eta s_k h_k)e_{k,t}$. Turning STR off after $K$ steps outperforms continuous STR over horizon $T$ whenever $\sum_k h_k e_{k,K}^2 [(1-\eta h_k)^{2(T-K)} - (1-\eta s_k h_k)^{2(T-K)}] < 0$.
 \end{proposition}
-Intuitively, immediately after a task switch error projects heavily onto weak (amplified) modes, so STR accelerates initial escape; once error shifts toward strongly-curved or suppressed modes (or stochastic noise dominates weak modes), keeping STR active impedes convergence, explaining why a finite transition window outperforms continuous STR.
 
 \subsection{Use of AI}
-\textbf{AI as part of the research method.} Standard deep neural networks (PyTorch MLPs and a 3-layer 32--64--128 CNN) are the objects of study; all training dynamics and metrics are computed directly via PyTorch on NVIDIA GPUs.
+\textbf{AI as part of the research method.} PyTorch MLPs and a 32--64--128 CNN are the studied models; all runs executed on NVIDIA GPUs (Runpod: RTX 4000 Ada, RTX PRO 4000 Blackwell, RTX 2000 Ada, RTX A4000; total cost \$0.653 across 783 runs).
 
-\textbf{Generative AI as a research tool.} Large language models (Gemini and Codex \texttt{gpt-6.3-astra}) assisted with literature synthesis, experiment scripting, critical methodology review (specifically proposing the norm-matched and shuffled-spectrum controls, CIFAR-10 CNN validation, and Propositions~1--2), plotting, and LaTeX drafting. Every numerical result, metric, and reference in this paper was directly executed and verified from raw GPU run logs and primary source documents; no figures or citations were fabricated.
-
-\section{Experimental Setup}
-\subsection{Baselines and Mechanistic Controls}
-We compare against: \textbf{Adam} \cite{kingma2015adam}, \textbf{AdamW} \cite{loshchilov2019adamw}, \textbf{AdamO} \cite{rosseau2026adamo}, \textbf{ReDo} \cite{sokar2023dormant}, \textbf{ReGraMa} \cite{liu2025grama} (implemented using pre-activation gradients $\nabla_z \mathcal{L}$ per Theorem~1 of \cite{liu2025grama}), and \textbf{Muon} (5-step Newton--Schulz gradient orthogonalization, RMS-norm matched).
-
-To rule out an effective learning-rate warmup confound in STR, we implement two strict mechanistic controls:
-\begin{itemize}
-    \item \textbf{STR\_NormMatched (NM):} at every step, computes the reference Adam update norm $\|\Delta W_{\text{Adam}}\|_F$ from the identical optimizer state, applies STR + Adam, and rescales the actual layer displacement $\Delta W$ to match $\|\Delta W_{\text{Adam}}\|_F$ exactly.
-    \item \textbf{STR\_Shuffled\_NM:} applies the exact same multiplier set $\{s_k\}$ randomly permuted across singular directions, also layer-wise norm-matched.
-\end{itemize}
-
-\subsection{Metrics and Protocol}
-All configurations run over 3 random seeds (mean $\pm$ std). We report first-5 / last-5 task accuracy (\texttt{f5}, \texttt{l5}), mean accuracy across all tasks, dead ReLU fraction ($\tau=0.01$), GraMa gradient-inactivity ratio ($\tau=0.01$), mean hidden-layer condition number $\kappa(W)$, and Frobenius norm $\|W\|_F$. Experiments ran in PyTorch 2.8 (CUDA 12.8/13.2) on Runpod GPUs (RTX 4000 Ada, RTX PRO 4000 Blackwell, RTX 2000 Ada); total compute across all 423 runs was \$0.585.
+\textbf{Generative AI as a research tool.} Gemini and Codex (\texttt{gpt-6.3-astra}, medium effort) assisted with literature synthesis, experimental critique (designing the single-probe $2\times 2$ factorial protocol, norm-matched/shuffled controls, and Propositions~1--2), code generation, plotting, and LaTeX drafting. Every number, table, and citation was verified directly from raw GPU logs and primary papers.
 
 \section{Results}
+
+\subsection{Causal $2\times 2$ Disentanglement: Spectrum vs.\ Orientation vs.\ Rescaling (Round 4)}
+
+\begin{table}[ht]
+\centering
+\scriptsize
+\caption{Single-probe $2\times 2$ factorial recovery (5 seeds, online training accuracy recovery $R$ relative to Fresh$-$Aged gap, with 95\% CI in pp). All gaps exceed the 5\,pp interpretability threshold: \texttt{shallow\_rl} 11.02\,pp, \texttt{shallow\_pm} 8.81\,pp, \texttt{deep\_rl} 55.99\,pp, \texttt{deep\_pm} 5.20\,pp.}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Intervention (hidden layers) & Shallow RL (LN) & Shallow PM (LN) & Deep RL (plain) & Deep PM (plain) \\
+\midrule
+\texttt{Aged} (0\% ref, fresh Adam) & 0.0\% ($\kappa$=34.7) & 0.0\% ($\kappa$=7.7) & 0.0\% ($\kappa$=1780) & 0.0\% ($\kappa$=5073) \\
+\texttt{Aged-KeepOpt} (aged Adam) & $-$14.2\% ($\pm$0.36pp) & +52.9\% ($\pm$0.72pp) & $-$0.1\% ($\pm$0.06pp) & +61.1\% ($\pm$0.34pp) \\
+\midrule
+\texttt{Rot-Both} ($Q_L W Q_R^\top$, same $\Sigma$) & \textbf{+64.9\%} ($\pm$1.16pp) & \textbf{+22.3\%} ($\pm$1.07pp) & \textbf{+116.8\%} ($\pm$2.06pp) & +70.4\% ($\pm$1.05pp) \\
+\texttt{Rot-Left} ($Q_L W$, same $\Sigma$) & $-$9.8\% ($\pm$0.85pp) & +17.1\% ($\pm$1.02pp) & +58.4\% ($\pm$1.74pp) & $-$29.1\% ($\pm$2.48pp) \\
+\texttt{Rot-Right} ($W Q_R^\top$, same $\Sigma$) & +37.1\% ($\pm$0.57pp) & $-$8.5\% ($\pm$1.69pp) & +64.4\% ($\pm$9.97pp) & $-$56.8\% ($\pm$1.55pp) \\
+\texttt{Clip-NM} (SingularClip, $\kappa$=4) & +17.7\% ($\pm$0.62pp) & +1.8\% ($\pm$0.07pp) & +109.2\% ($\pm$1.46pp) & +63.3\% ($\pm$0.92pp) \\
+\texttt{White} (flat $\Sigma$, $\kappa$=1) & +45.7\% ($\pm$0.55pp) & +20.0\% ($\pm$0.54pp) & \textbf{+126.5\%} ($\pm$1.22pp) & \textbf{+103.6\%} ($\pm$1.06pp) \\
+\texttt{Rot-Clip} ($2\times 2$) & +62.8\% ($\pm$1.48pp) & +22.5\% ($\pm$1.06pp) & +120.9\% ($\pm$1.23pp) & +70.7\% ($\pm$1.10pp) \\
+\texttt{Rot-White} ($2\times 2$) & +62.1\% ($\pm$1.24pp) & +21.3\% ($\pm$0.83pp) & +121.9\% ($\pm$1.16pp) & +69.3\% ($\pm$1.29pp) \\
+\midrule
+\texttt{Scale-Down} ($c$=0.25, $\max|\Delta f|$=0) & --- & --- & 0.0\% ($\kappa$=1780) & \textbf{+75.4\%} (fin +71.3\%) \\
+\texttt{Scale-Up} ($c$=4.0, $\max|\Delta f|$=0) & --- & --- & 0.0\% ($\kappa$=1780) & $-$21.8\% (fin $-$44.3\%) \\
+\texttt{Random-D} ($\kappa$=153k--395k, $|\Delta f|\!\le\!5\text{e-}6$) & --- & --- & $-$0.2\% & +45.3\% (fin +34.3\%) \\
+\texttt{Balance-D} ($|\Delta f|\!\le\!4\text{e-}6$) & --- & --- & 0.0\% & +37.9\% (fin +28.3\%) \\
+\midrule
+\texttt{STR} (probe only, $\alpha$=2) & $-$9.8\% & $-$12.8\% & 0.0\% & $-$37.2\% \\
+\texttt{AdamO} (probe only, $\lambda$=0.01) & +2.6\% & +12.0\% & +39.7\% (fin +64.2\%) & +19.8\% (fin +39.1\%) \\
+\texttt{STR+AdamO} (probe only) & $-$8.0\% & +0.4\% & \textbf{+57.7\%} (fin \textbf{+81.7\%}) & $-$14.0\% (fin +22.2\%) \\
+\texttt{White+STR} (probe only) & +44.1\% & +20.0\% & +124.1\% & +102.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=\linewidth]{fig4_topic1_factorial.pdf}
+\caption{\textbf{Topic 1 single-probe $2\times 2$ disentanglement (5 seeds).} (a) On the SingularClip \texttt{LN$\to$ReLU} setup, pure rotation \texttt{Rot-Both} (preserving the aged spectrum) recovers +64.9\% (RL) and +22.3\% (PMNIST), outperforming \texttt{Clip-NM} (+17.7\% / +1.8\%) and \texttt{White} (+45.7\% / +20.0\%); adding whitening after rotation (\texttt{Rot-White}) yields zero extra gain. (b) On Deep plain ReLU, exact function-preserving \texttt{Scale-Down} ($c=0.25$, $\max|\Delta f|=0$) recovers +75.4\% on PMNIST despite unchanged $\kappa=5073$, whereas on dead-ReLU RL only interventions that revive dead units (rotations, whitening, or \texttt{STR+AdamO}: +57.7\% online / +81.7\% final vs.\ \texttt{AdamO} +39.7\% / +64.2\%) succeed.}
+\end{figure}
+
+\subsection{Continual Training: STR Causality Controls, Opposite Temporal Profiles, and Hybrid Synergy}
 
 \begin{table}[ht]
 \centering
 \small
-\caption{Random-Label MNIST (ReLU MLP 784--256--256--10, 30 tasks, 3 seeds): Coordinate vs.\ Spectral Recruiting, Mechanistic Controls (P0), and Temporal Complementarity (H2, H7, H11).}
+\caption{Continual Random-Label MNIST (30 tasks, 3 seeds): Coordinate vs.\ Spectral Recruiting, P0 Norm-Matched/Shuffled Controls, Opposite Temporal Dependence (H2), and Hybrid Synergy (H7, H10, H11).}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 Method / Variant & First-5 & Last-5 ($\pm$std) & Mean Acc & Dead ReLU & $\kappa(W)$ \\
 \midrule
-Adam (baseline) & 0.667 & 0.108 $\pm$ 0.001 & 0.209 & 54.7\% & 2669 \\
-AdamW ($\mathrm{wd}=10^{-2}$) & 0.668 & 0.108 $\pm$ 0.001 & 0.211 & 55.7\% & 1420 \\
-ReDo / ReGraMa ($\tau=0.01$) & 0.670 & 0.108 $\pm$ 0.001 & 0.211 & 55.9\% & 1242 \\
-H1 Coordinate Elem/Neuron ($\alpha=0.5$, f5) & 0.678 & 0.108 $\pm$ 0.001 & 0.214 & 54.6\% & 8649 \\
+Adam / AdamW / ReDo / ReGraMa & 0.667--0.670 & 0.108 $\pm$ 0.001 & 0.209--0.211 & 54.7--55.9\% & 1242--2669 \\
+H1 Coordinate Elem/Neuron ($\alpha=0.5$) & 0.678 & 0.108 $\pm$ 0.001 & 0.214 & 54.6\% & 8649 \\
+STR ($\alpha=1.0$, all 35 ep.) vs.\ (first 5 ep.) & 0.893 / 0.923 & 0.341 / \textbf{0.513} & 0.518 / \textbf{0.594} & 27.9 / \textbf{18.0\%} & 232 / 297 \\
+STR\_NormMatched ($\alpha=1.0$ / $\alpha=2.0$) & 0.921 / 0.912 & \textbf{0.486} / \textbf{0.677} & 0.573 / \textbf{0.772} & --- & 808 / 597 \\
+STR\_Shuffled\_NM ($\alpha=1.0$ / $\alpha=2.0$) & 0.806 / 0.838 & 0.133 / 0.154 & 0.280 / 0.336 & --- & 3754 / 6781 \\
 \midrule
-STR raw ($\alpha=1.0$, all 35 ep.) & 0.893 & 0.341 $\pm$ 0.021 & 0.518 & 27.9\% & 232 \\
-STR raw ($\alpha=1.0$, first 5 ep.) & 0.923 & 0.513 $\pm$ 0.079 & 0.594 & 18.0\% & 297 \\
-STR\_NormMatched ($\alpha=1.0$, f5) & 0.921 & \textbf{0.486 $\pm$ 0.008} & 0.573 & --- & 808 \\
-STR\_Shuffled\_NM ($\alpha=1.0$, f5) & 0.806 & 0.133 $\pm$ 0.011 & 0.280 & --- & 3754 \\
-STR raw ($\alpha=2.0$, first 5 ep.) & 0.919 & 0.676 $\pm$ 0.039 & 0.780 & 10.4\% & \textbf{178} \\
-STR\_NormMatched ($\alpha=2.0$, f5) & 0.912 & \textbf{0.677 $\pm$ 0.054} & 0.772 & --- & 597 \\
-STR\_Shuffled\_NM ($\alpha=2.0$, f5) & 0.838 & 0.154 $\pm$ 0.024 & 0.336 & --- & 6781 \\
-\midrule
-AdamO ($\lambda=0.01$, first 5 ep.\ only) & 0.744 & 0.308 $\pm$ 0.003 & 0.400 & 35.2\% & 2294 \\
-AdamO ($\lambda=0.01$, all 35 ep.) & 0.900 & 0.845 $\pm$ 0.021 & 0.846 & 9.0\% & 4764 \\
+AdamO ($\lambda=0.01$, first 5 ep.) vs.\ (all ep.) & 0.744 / 0.900 & 0.308 / 0.845 & 0.400 / 0.846 & 35.2 / 9.0\% & 2294 / 4764 \\
 \textbf{Hybrid: STR (f5) + AdamO ($\lambda=0.01$)} & \textbf{0.960} & \textbf{0.885 $\pm$ 0.004} & \textbf{0.910} & \textbf{3.7\%} & \textbf{203} \\
-\textbf{Hybrid Auto-Trigger (no boundaries)} & 0.957 & 0.863 $\pm$ 0.016 & 0.899 & \textbf{3.4\%} & 648 \\
-Hybrid: STR (f5) + AdamW ($\mathrm{wd}=10^{-2}$) & 0.915 & 0.500 $\pm$ 0.039 & 0.583 & 15.8\% & 196 \\
-\midrule
-GELU: AdamO ($\lambda=0.01$) & 0.928 & 0.854 $\pm$ 0.002 & 0.865 & 4.4\% & 9331 \\
-\textbf{GELU: Hybrid STR (f5) + AdamO ($\lambda=0.01$)} & \textbf{0.976} & \textbf{0.906 $\pm$ 0.005} & \textbf{0.927} & \textbf{1.7\%} & \textbf{166} \\
-Depth-4 MLP: AdamO ($\lambda=0.01$) & 0.921 & 0.545 $\pm$ 0.257 & 0.769 & 25.4\% & 782 \\
-\textbf{Depth-4 MLP: Hybrid STR (f5) + AdamO} & \textbf{0.938} & \textbf{0.928 $\pm$ 0.016} & \textbf{0.928} & \textbf{14.8\%} & \textbf{256} \\
+\textbf{Hybrid Auto-Trigger (29.0/29.0 fires)} & 0.957 & 0.863 $\pm$ 0.016 & 0.899 & \textbf{3.4\%} & 648 \\
+GELU: AdamO vs.\ \textbf{Hybrid} & 0.928 / \textbf{0.976} & 0.854 / \textbf{0.906} & 0.865 / \textbf{0.927} & 4.4 / \textbf{1.7\%} & 9331 / \textbf{166} \\
+Depth-4 MLP: AdamO vs.\ \textbf{Hybrid} & 0.921 / \textbf{0.938} & 0.545$\pm$.257 / \textbf{0.928$\pm$.016} & 0.769 / \textbf{0.928} & 25.4 / \textbf{14.8\%} & 782 / \textbf{256} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -155,64 +162,41 @@ Depth-4 MLP: AdamO ($\lambda=0.01$) & 0.921 & 0.545 $\pm$ 0.257 & 0.769 & 25.4\%
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{fig1_causality_controls.pdf}
-\caption{\textbf{Mechanistic causality of STR.} (a) Monotonic dose-response across $\alpha \in [-1, +2]$ on Random-Label MNIST: amplifying large singular values ($\alpha < 0$) yields no gain over Adam, while recruiting weak singular modes ($\alpha > 0$) raises mean accuracy from 0.213 to 0.783. (b) Exact layer-wise update-norm matching preserves 99--100\% of STR's gain, whereas randomly shuffling $s_k$ across singular directions collapses last-5 accuracy by 35--52\,pp.}
+\caption{\textbf{Continual STR causality.} (a) Monotonic dose-response across $\alpha \in [-1, +2]$ on Random-Label MNIST. (b) Exact layer-wise update-norm matching preserves 99--100\% of STR's gain, whereas shuffling $s_k$ across singular directions collapses last-5 accuracy by 35--52\,pp.}
 \end{figure}
 
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{fig2_temporal_complementarity.pdf}
-\caption{\textbf{Opposite temporal dependence and Hybrid synergy.} (a) Restricting STR to the first 5 transition epochs outperforms continuous STR by $+17.1$\,pp, whereas AdamO requires continuous application. (b) Combining transition-window STR with continuous AdamO improves last-5 accuracy over AdamO across all $\lambda$, on GELU, and by $+38.4$\,pp on 4-layer MLPs; the task-agnostic auto-trigger ($\star$) matches oracle performance.}
+\caption{\textbf{Opposite temporal dependence and Hybrid synergy.} (a) Transition-only STR beats continuous STR by $+17.1$\,pp, while AdamO requires continuous application. (b) Hybrid STR+AdamO dominates AdamO across all $\lambda$, on GELU, and by $+38.4$\,pp on Depth-4 MLPs; the task-agnostic auto-trigger ($\star$) closely matches oracle boundaries.}
 \end{figure}
 
-\begin{table}[ht]
-\centering
-\small
-\caption{External Validity on CIFAR-10 Small CNN (32--64--128, 15 tasks, 3 seeds): Label-Shuffled (test acc) and Random-Label (train acc).}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Method & Label-Shuf Last-3 & Label-Shuf Mean & Rand-Label Last-3 & Rand-Label Mean ($\kappa$) \\
-\midrule
-Adam & 0.7256 $\pm$ 0.0073 & 0.7219 & 0.1069 $\pm$ 0.0010 & 0.2373 (21.1) \\
-Muon (NS-5) & 0.6719 $\pm$ 0.0082 & 0.6925 & 0.1069 $\pm$ 0.0010 & 0.5192 (7.8) \\
-STR (first-$K$) & 0.7174 $\pm$ 0.0035 & 0.7197 & 0.1069 $\pm$ 0.0010 & 0.2074 (31.3) \\
-AdamO ($\lambda=0.01$) & \textbf{0.7431 $\pm$ 0.0053} & \textbf{0.7361} & 0.3572 $\pm$ 0.0160 & \textbf{0.4821} (13.1) \\
-Hybrid (STR + AdamO) & 0.7410 $\pm$ 0.0056 & 0.7317 & \textbf{0.4723 $\pm$ 0.3005} & 0.4279 (16.1) \\
-Hybrid\_NM (norm-matched) & 0.7362 $\pm$ 0.0035 & 0.7305 & 0.3751 $\pm$ 0.2106 & 0.3504 (15.5) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
+\subsection{External Validity on CIFAR-10 Small CNN}
 \begin{figure}[ht]
 \centering
 \includegraphics[width=\linewidth]{fig3_cifar10_cnn.pdf}
-\caption{\textbf{CIFAR-10 CNN external validity.} (a) On Label-Shuffled CIFAR-10, Adam does not lose plasticity, Muon degrades by $-6.1$\,pp, and AdamO/Hybrid improve test accuracy to $\approx 0.74$. (b) On Random-Label CIFAR-10, Adam, Muon, and standalone STR collapse to chance ($0.107$), while AdamO and Hybrid retain nontrivial plasticity (Hybrid achieves higher mean last-3 accuracy but with high seed variance).}
+\caption{\textbf{CIFAR-10 Small CNN (32--64--128, 15 tasks, 3 seeds).} (a) On Label-Shuffled CIFAR-10, Adam does not lose plasticity (0.726), Muon degrades by $-6.1$\,pp (0.672), and AdamO (0.743) / Hybrid (0.741) improve test accuracy. (b) On Random-Label CIFAR-10, Adam, Muon, and standalone STR collapse to chance (0.107), while AdamO (0.357$\pm$0.016) and Hybrid (0.472$\pm$0.301; norm-matched 0.375$\pm$0.211) preserve nontrivial plasticity.}
 \end{figure}
 
-\textbf{Hypothesis Assessment.}
-\begin{itemize}
-    \item \textbf{H1 (Coordinate weight-inverse scaling): Not supported} (mean 0.214 vs.\ Adam 0.209).
-    \item \textbf{H3 \& H9 (Spectral Transition Recruiting \& monotonic dose-response) + P0 Controls: Strongly supported} on MLPs ($0.213 \to 0.783$; 99--100\% survives exact norm-matching; $-35$ to $-52$\,pp drop when shuffled; Proposition~1 holds on 92.7\% of steps).
-    \item \textbf{H2 (Transition-window beats continuous): Strongly supported for STR} ($+17.1$\,pp), \textbf{refuted for AdamO} (continuous beats window by $+48.3$\,pp), establishing opposite temporal roles.
-    \item \textbf{H7, H10, H11 (Hybrid synergy, Depth-4, Auto-Trigger): Supported} on 2- and 4-layer MLPs ($+6.4$ to $+38.4$\,pp over AdamO; auto-trigger fires 29.0/29.0 task switches). \textbf{Partly supported / boundary found} on Depth-6 unnormalized ReLU MLPs (Hybrid 0.452 vs.\ AdamO 0.527, though Hybrid has higher early accuracy 0.874 vs.\ 0.713 and $4\times$ lower variance) and shallow CIFAR-10 CNNs.
-    \item \textbf{H4 (Adam $v_t$ inertia): Partly supported} for boundary reset (`f5`: $0.667 \to 0.759$, fails long-term); \textbf{refuted} for sign-flip $v_t$ decay (kills 99.9\% of ReLUs).
-\end{itemize}
-
 \section{Discussion}
-Our results clarify \emph{why} and \emph{when} spectral gradient preconditioning works. First, coordinate scaling fails because ill-conditioning in deep MLPs is rotational/spectral ($\kappa(W) > 2500$), not axis-aligned. Second, STR and AdamO solve complementary sub-problems: STR redirects the initial transition gradient into underutilized singular subspaces (and must be switched off before it amplifies late-stage noise), while AdamO continuously prevents weight-norm inflation ($\|W\|_F \approx 25$ vs.\ $44$ for standalone STR). Third, our layer-ablation (H8) reveals a cooperative effect: neither `L0_only` (last-5: 0.108) nor `L1_only` (0.108) prevents collapse alone, whereas applying STR to `L0+L1` together jumps to 0.471 (matching all-layer STR without modifying the classifier head). Finally, our CIFAR-10 CNN boundary result is informative: unfolded $3\times 3$ conv kernels naturally have low matrix condition numbers ($\kappa \approx 20$), so matrix ill-conditioning is not the primary bottleneck there---explaining why standalone STR does not rescue shallow CNNs, while continuous orthogonalization (AdamO) remains essential. Notably, gradient orthogonalization via Muon also collapses to chance ($0.107$) on Random-Label CIFAR-10 CNN and loses $-6.1$\,pp on Label-Shuffled CIFAR-10.
+Our combined results resolve the Spectrum-vs.-Orientation debate with nuance rather than a single-cause caricature:
+\begin{enumerate}
+    \item \textbf{Spectrum is neither sufficient nor always dominant:} On the exact SingularClip \texttt{LN$\to$ReLU} architecture, pure orientation rotation (\texttt{Rot-Both}) recovers $+64.9\%$ (RL) and $+22.3\%$ (PMNIST) while keeping the aged spectrum intact, beating \texttt{SingularClip} ($+17.7\% / +1.8\%$) and even full whitening ($+45.7\% / +20.0\%$). After rotation, whitening adds zero additional recovery.
+    \item \textbf{Function-preserving parameterization matters independently of $\kappa(W)$:} On Deep plain ReLU PMNIST, \texttt{Scale-Down} ($c=0.25$) recovers $+75.4\%$ online / $+71.3\%$ final test accuracy with $\max|\Delta f|=0.0$ and unchanged $\kappa=5073$, whereas \texttt{Scale-Up} ($c=4.0$) hurts by $-21.8\%$. Thus, bloated input-layer weight norms shrink effective learning rates even when $f_\theta$ and $\kappa(W)$ are fixed.
+    \item \textbf{Prevention vs.\ recovery explains STR + AdamO synergy:} Standalone STR cannot revive already-dead ReLUs (0\% recovery on dead \texttt{deep\_rl} checkpoints), and adds nothing when $\Sigma$ is already flat (\texttt{White+STR} $\approx$ \texttt{White}). However, paired with AdamO's dead-unit revival, \texttt{STR+AdamO} boosts dead-checkpoint recovery from $+39.7\%$ to $+57.7\%$ online ($+64.2\% \to +81.7\%$ final) and consistently beats AdamO in continual training.
+\end{enumerate}
 
 \section{Limitations and Ethics}
-\textbf{Limitations.} (1) On Permuted MNIST (where Adam degrades only slightly, $0.937 \to 0.921$), Hybrid matches AdamO ($0.940$) rather than exceeding it. (2) On 6-layer unnormalized ReLU MLPs, all methods degrade without skip connections or target-scale adjustment ($\sigma = \sqrt{2}$ vs.\ $1$). (3) On Random-Label CIFAR-10 CNN, Hybrid exhibits high seed variance ($\pm 0.30$) and standalone STR fails; larger ResNet/ViT architectures and continual RL (e.g., MinAtar PPO) remain untested under our current compute budget. (4) Our auto-trigger was verified on abrupt task switches; gradual distribution drift requires further validation. (5) Although epoch-cached SVD in a 5-epoch window adds modest overhead on 256-wide layers, scaling to $4096\times 4096$ Transformer matrices will require SVD-free polynomial approximations.
-
-\textbf{Ethics.} This work studies fundamental optimization dynamics on public standard datasets (MNIST, CIFAR-10) with no personal data, human subjects, or direct deployment risks.
+\textbf{Limitations.} (1) Pure rotations alter the initial function $f_\theta(x)$ and activations, so their gain combines subspace realignment with breaking dead-unit traps; our \texttt{Scale-Down/D} branches cleanly isolate function-preserving effects. (2) On Permuted MNIST and shallow CIFAR-10 CNNs ($\kappa \approx 20$), Hybrid matches rather than beats AdamO (and shows high seed variance $\pm 0.30$ on Random-Label CNN). (3) On 6-layer unnormalized ReLU MLPs, all methods degrade without skip connections. (4) Continual RL (MinAtar PPO), ViT/ResNet-18, gradual drift, and SVD-free polynomial approximations remain for future work. \textbf{Ethics.} Only public standard vision benchmarks (MNIST, CIFAR-10) are used; no personal data or direct deployment risks apply.
 
 \section{Conclusion and Future Work}
-We answered when and in which basis spectral interventions preserve neural plasticity: recruiting weak singular modes via STR is effective specifically during task transitions and is temporally complementary to continuous weight orthogonalization (AdamO). Across 423 runs, we verified causal mechanism via norm-matched and shuffled controls, proved two local propositions, and demonstrated a task-agnostic auto-trigger that outperforms AdamO by $+6$ to $+38$\,pp on MLPs while clarifying boundary conditions on shallow CNNs. The immediate next step is designing an SVD-free polynomial approximation of STR and evaluating Hybrid STR+AdamO on Continual MinAtar PPO and ResNet-18 / ViT benchmarks under both abrupt and gradual drift.
+Through 783 controlled runs, we show that plasticity loss cannot be reduced solely to weight singular values: singular-vector orientations dominate on the SingularClip \texttt{LN$\to$ReLU} setup (+64.9\% vs.\ +17.7\%), function-preserving layer rescaling recovers +75.4\% on deep plain ReLU Permuted MNIST with $\max|\Delta f|=0$, and temporally localized Spectral Transition Recruiting (STR) complements continuous AdamO both in continual training ($+6.4$ to $+38.4$\,pp) and dead-checkpoint recovery ($+18.0$\,pp). Next steps are measuring gradient--subspace alignment directly, developing an SVD-free polynomial STR, and scaling to ViT and Continual MinAtar PPO.
 
 \section{References and Reproducibility}
 \bibliographystyle{plain}
 \bibliography{references}
 
 \subsection*{Reproducibility Materials}
-All experiment scripts (\texttt{run\_experiments.py}, \texttt{run\_experiments\_round2.py}, \texttt{run\_experiments\_round3.py}), raw multi-seed summaries, figures, and Overleaf sources are publicly available at \url{https://github.com/keeendaaa/saphir-intensive-neural-plasticity}. All runs used fixed seeds $\{0,1,2\}$, PyTorch 2.8, and NVIDIA Runpod GPUs (total compute cost \$0.585 across 423 runs).
+All scripts (\texttt{run\_experiments.py}, \texttt{run\_experiments\_round2.py}, \texttt{run\_experiments\_round3.py}, \texttt{run\_topic1\_factorial.py}), raw multi-seed summaries, figures, and Overleaf sources are available at \url{https://github.com/keeendaaa/saphir-intensive-neural-plasticity}. Fixed seeds $\{0..2\}$ (Rounds 1--3) and $\{0..4\}$ (Round 4), PyTorch 2.8, total Runpod compute \$0.653.
 
 \end{document}

@@ -1,0 +1,75 @@
+=== [shallow_rl] DONE in 71.9s | Fresh-Aged gap: online=11.02pp, final=24.01pp ===
+[shallow_rl] Fresh          | on=0.2649 (d=+11.02±1.56pp, R=+100.0%) | fin=0.4487 (R=+100.0%) | cond=    3.6
+[shallow_rl] Aged           | on=0.1547 (d= +0.00±0.00pp, R=  +0.0%) | fin=0.2086 (R=  +0.0%) | cond=   34.7
+[shallow_rl] Aged-KeepOpt   | on=0.1390 (d= -1.57±0.36pp, R= -14.2%) | fin=0.1848 (R=  -9.9%) | cond=   34.7
+[shallow_rl] Rot-Both       | on=0.2263 (d= +7.16±1.16pp, R= +64.9%) | fin=0.3629 (R= +64.3%) | cond=   34.7
+[shallow_rl] Rot-Left       | on=0.1438 (d= -1.08±0.85pp, R=  -9.8%) | fin=0.1938 (R=  -6.2%) | cond=   34.7
+[shallow_rl] Rot-Right      | on=0.1955 (d= +4.09±0.57pp, R= +37.1%) | fin=0.2982 (R= +37.3%) | cond=   34.7
+[shallow_rl] Clip-NM        | on=0.1742 (d= +1.96±0.62pp, R= +17.7%) | fin=0.2472 (R= +16.1%) | cond=    4.0
+[shallow_rl] White          | on=0.2050 (d= +5.03±0.55pp, R= +45.7%) | fin=0.3146 (R= +44.2%) | cond=    1.0
+[shallow_rl] Rot-Clip       | on=0.2239 (d= +6.92±1.48pp, R= +62.8%) | fin=0.3596 (R= +62.9%) | cond=    4.0
+[shallow_rl] Rot-White      | on=0.2231 (d= +6.84±1.24pp, R= +62.1%) | fin=0.3613 (R= +63.6%) | cond=    1.0
+[shallow_rl] Bias-Zero      | on=0.1545 (d= -0.02±0.08pp, R=  -0.1%) | fin=0.2086 (R=  +0.0%) | cond=   34.7
+[shallow_rl] STR            | on=0.1438 (d= -1.08±0.29pp, R=  -9.8%) | fin=0.1972 (R=  -4.8%) | cond=   34.7
+[shallow_rl] AdamO          | on=0.1575 (d= +0.29±0.13pp, R=  +2.6%) | fin=0.2181 (R=  +3.9%) | cond=   34.7
+[shallow_rl] STR+AdamO      | on=0.1459 (d= -0.88±0.29pp, R=  -8.0%) | fin=0.2058 (R=  -1.2%) | cond=   34.7
+[shallow_rl] White+STR      | on=0.2033 (d= +4.86±0.57pp, R= +44.1%) | fin=0.3048 (R= +40.1%) | cond=    1.0
+
+=== [deep_rl] DONE in 243.0s | Fresh-Aged gap: online=55.99pp, final=87.86pp ===
+[deep_rl] Fresh          | on=0.6638 (d=+55.99±0.79pp, R=+100.0%) | fin=0.9852 (R=+100.0%) | cond=  878.8
+[deep_rl] Aged           | on=0.1039 (d= +0.00±0.00pp, R=  +0.0%) | fin=0.1066 (R=  +0.0%) | cond= 1779.9
+[deep_rl] Aged-KeepOpt   | on=0.1034 (d= -0.06±0.06pp, R=  -0.1%) | fin=0.1066 (R=  +0.0%) | cond= 1779.9
+[deep_rl] Rot-Both       | on=0.7577 (d=+65.37±2.06pp, R=+116.8%) | fin=0.9969 (R=+101.3%) | cond= 1779.9
+[deep_rl] Rot-Left       | on=0.4306 (d=+32.67±1.74pp, R= +58.4%) | fin=0.7536 (R= +73.6%) | cond= 1779.9
+[deep_rl] Rot-Right      | on=0.4642 (d=+36.03±9.97pp, R= +64.4%) | fin=0.8751 (R= +87.5%) | cond= 1780.0
+[deep_rl] Clip-NM        | on=0.7154 (d=+61.15±1.46pp, R=+109.2%) | fin=0.9905 (R=+100.6%) | cond=    4.0
+[deep_rl] White          | on=0.8122 (d=+70.83±1.22pp, R=+126.5%) | fin=0.9982 (R=+101.5%) | cond=    1.0
+[deep_rl] Rot-Clip       | on=0.7810 (d=+67.71±1.23pp, R=+120.9%) | fin=0.9967 (R=+101.3%) | cond=    4.0
+[deep_rl] Rot-White      | on=0.7864 (d=+68.25±1.16pp, R=+121.9%) | fin=0.9978 (R=+101.4%) | cond=    1.0
+[deep_rl] Bias-Zero      | on=0.1133 (d= +0.94±0.82pp, R=  +1.7%) | fin=0.1239 (R=  +2.0%) | cond= 1779.9
+[deep_rl] Scale-Down     | on=0.1039 (d= +0.00±0.00pp, R=  +0.0%) | fin=0.1066 (R=  +0.0%) | cond= 1779.9 | max|df|=0.0e+00
+[deep_rl] Scale-Up       | on=0.1039 (d= +0.00±0.00pp, R=  +0.0%) | fin=0.1066 (R=  +0.0%) | cond= 1779.8 | max|df|=0.0e+00
+[deep_rl] Random-D       | on=0.1028 (d= -0.11±0.17pp, R=  -0.2%) | fin=0.1066 (R=  +0.0%) | cond=152728.0 | max|df|=1.2e-07
+[deep_rl] Balance-D      | on=0.1040 (d= +0.01±0.03pp, R=  +0.0%) | fin=0.1071 (R=  +0.1%) | cond= 1822.8 | max|df|=1.2e-07
+[deep_rl] STR            | on=0.1039 (d= +0.00±0.00pp, R=  +0.0%) | fin=0.1066 (R=  +0.0%) | cond= 1779.9
+[deep_rl] AdamO          | on=0.3261 (d=+22.22±2.99pp, R= +39.7%) | fin=0.6705 (R= +64.2%) | cond= 1779.9
+[deep_rl] STR+AdamO      | on=0.4268 (d=+32.28±2.66pp, R= +57.7%) | fin=0.8240 (R= +81.7%) | cond= 1779.9
+[deep_rl] White+STR      | on=0.7985 (d=+69.46±1.42pp, R=+124.1%) | fin=0.9966 (R=+101.3%) | cond=    1.0
+
+=== [shallow_pmnist] DONE in 356.2s | Fresh-Aged gap: online=8.81pp, final=3.51pp ===
+[shallow_pmnist] Fresh          | on=0.9377 (d= +8.81±1.27pp, R=+100.0%) | fin=0.9278 (R=+100.0%) | cond=    3.6
+[shallow_pmnist] Aged           | on=0.8496 (d= +0.00±0.00pp, R=  +0.0%) | fin=0.8927 (R=  +0.0%) | cond=    7.7
+[shallow_pmnist] Aged-KeepOpt   | on=0.8962 (d= +4.66±0.72pp, R= +52.9%) | fin=0.9023 (R= +27.4%) | cond=    7.7
+[shallow_pmnist] Rot-Both       | on=0.8692 (d= +1.96±1.07pp, R= +22.3%) | fin=0.9037 (R= +31.3%) | cond=    7.7
+[shallow_pmnist] Rot-Left       | on=0.8646 (d= +1.50±1.02pp, R= +17.1%) | fin=0.9013 (R= +24.5%) | cond=    7.7
+[shallow_pmnist] Rot-Right      | on=0.8421 (d= -0.75±1.69pp, R=  -8.5%) | fin=0.8943 (R=  +4.6%) | cond=    7.7
+[shallow_pmnist] Clip-NM        | on=0.8512 (d= +0.16±0.07pp, R=  +1.8%) | fin=0.8939 (R=  +3.4%) | cond=    4.0
+[shallow_pmnist] White          | on=0.8672 (d= +1.76±0.54pp, R= +20.0%) | fin=0.9003 (R= +21.7%) | cond=    1.0
+[shallow_pmnist] Rot-Clip       | on=0.8694 (d= +1.98±1.06pp, R= +22.5%) | fin=0.9035 (R= +30.8%) | cond=    4.0
+[shallow_pmnist] Rot-White      | on=0.8683 (d= +1.87±0.83pp, R= +21.3%) | fin=0.9035 (R= +30.8%) | cond=    1.0
+[shallow_pmnist] Bias-Zero      | on=0.8497 (d= +0.02±0.07pp, R=  +0.2%) | fin=0.8930 (R=  +0.9%) | cond=    7.7
+[shallow_pmnist] STR            | on=0.8383 (d= -1.12±0.17pp, R= -12.8%) | fin=0.8869 (R= -16.5%) | cond=    7.7
+[shallow_pmnist] AdamO          | on=0.8602 (d= +1.06±0.08pp, R= +12.0%) | fin=0.9049 (R= +34.8%) | cond=    7.7
+[shallow_pmnist] STR+AdamO      | on=0.8499 (d= +0.04±0.16pp, R=  +0.4%) | fin=0.9008 (R= +23.1%) | cond=    7.7
+[shallow_pmnist] White+STR      | on=0.8672 (d= +1.76±0.54pp, R= +20.0%) | fin=0.9009 (R= +23.4%) | cond=    1.0
+
+=== [deep_pmnist] DONE in 392.1s | Fresh-Aged gap: online=5.20pp, final=2.30pp ===
+[deep_pmnist] Fresh          | on=0.9360 (d= +5.20±1.05pp, R=+100.0%) | fin=0.9327 (R=+100.0%) | cond=  878.8
+[deep_pmnist] Aged           | on=0.8840 (d= +0.00±0.00pp, R=  +0.0%) | fin=0.9097 (R=  +0.0%) | cond= 5073.1
+[deep_pmnist] Aged-KeepOpt   | on=0.9157 (d= +3.18±0.34pp, R= +61.1%) | fin=0.9189 (R= +40.0%) | cond= 5073.1
+[deep_pmnist] Rot-Both       | on=0.9206 (d= +3.66±1.05pp, R= +70.4%) | fin=0.8976 (R= -52.6%) | cond= 5073.1
+[deep_pmnist] Rot-Left       | on=0.8688 (d= -1.51±2.48pp, R= -29.1%) | fin=0.8866 (R=-100.4%) | cond= 5073.1
+[deep_pmnist] Rot-Right      | on=0.8544 (d= -2.95±1.55pp, R= -56.8%) | fin=0.8957 (R= -60.9%) | cond= 5073.1
+[deep_pmnist] Clip-NM        | on=0.9169 (d= +3.29±0.92pp, R= +63.3%) | fin=0.9066 (R= -13.5%) | cond=    4.0
+[deep_pmnist] White          | on=0.9378 (d= +5.38±1.06pp, R=+103.6%) | fin=0.9056 (R= -17.8%) | cond=    1.0
+[deep_pmnist] Rot-Clip       | on=0.9207 (d= +3.67±1.10pp, R= +70.7%) | fin=0.8941 (R= -67.8%) | cond=    4.0
+[deep_pmnist] Rot-White      | on=0.9200 (d= +3.61±1.29pp, R= +69.3%) | fin=0.8953 (R= -62.6%) | cond=    1.0
+[deep_pmnist] Bias-Zero      | on=0.8816 (d= -0.24±0.19pp, R=  -4.6%) | fin=0.9065 (R= -13.9%) | cond= 5073.1
+[deep_pmnist] Scale-Down     | on=0.9232 (d= +3.92±0.80pp, R= +75.4%) | fin=0.9261 (R= +71.3%) | cond= 5073.2 | max|df|=0.0e+00
+[deep_pmnist] Scale-Up       | on=0.8727 (d= -1.13±0.50pp, R= -21.8%) | fin=0.8995 (R= -44.3%) | cond= 5073.0 | max|df|=0.0e+00
+[deep_pmnist] Random-D       | on=0.9075 (d= +2.35±1.14pp, R= +45.3%) | fin=0.9176 (R= +34.3%) | cond=394669.7 | max|df|=4.9e-06
+[deep_pmnist] Balance-D      | on=0.9037 (d= +1.97±0.27pp, R= +37.9%) | fin=0.9162 (R= +28.3%) | cond= 5482.0 | max|df|=3.8e-06
+[deep_pmnist] STR            | on=0.8646 (d= -1.94±0.72pp, R= -37.2%) | fin=0.9061 (R= -15.7%) | cond= 5073.1
+[deep_pmnist] AdamO          | on=0.8943 (d= +1.03±0.11pp, R= +19.8%) | fin=0.9187 (R= +39.1%) | cond= 5073.1
+[deep_pmnist] STR+AdamO      | on=0.8767 (d= -0.73±0.56pp, R= -14.0%) | fin=0.9148 (R= +22.2%) | cond= 5073.1
+[deep_pmnist] White+STR      | on=0.9375 (d= +5.35±1.03pp, R=+102.9%) | fin=0.9061 (R= -15.7%) | cond=    1.0
