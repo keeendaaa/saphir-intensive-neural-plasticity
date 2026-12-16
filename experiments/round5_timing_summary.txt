@@ -1,0 +1,48 @@
+=== ROUND 5: MATCHED INTERVENTION TIMING EXPERIMENT (elapsed 782.3s on cuda) ===
+Arch: 784-256-256-10 plain ReLU | Random-Label MNIST (n=2000, 35 ep, bs=64, Adam lr=1e-3)
+Matched: epoch-cached SVD, alpha=1.0, K=5, lam=0.01, hidden layers only, 5 paired seeds, 95% t-CI (df=4)
+
+--- Checkpoint Age t = 0 ---
+  Init @ep0: dead=(L1:0.000, L2:0.000) | kappa=(L1:3.6, L2:4129.5) | ||grad||=(L1:0.1130, L2:0.0729)
+  Adam   | online=69.68±1.04% | final=98.19±1.85% | dead(ep5/35)=0.162/0.143 | rev@5=(nan,nan) | rev@35=(nan,nan)
+  STR    | online=68.76±0.26% | final=99.35±0.57% | dead(ep5/35)=0.041/0.034 | rev@5=(nan,nan) | rev@35=(nan,nan)
+  AdamO  | online=69.65±0.84% | final=98.97±0.54% | dead(ep5/35)=0.152/0.113 | rev@5=(nan,nan) | rev@35=(nan,nan)
+  Hybrid | online=68.86±0.69% | final=99.06±0.59% | dead(ep5/35)=0.044/0.027 | rev@5=(nan,nan) | rev@35=(nan,nan)
+  Contrasts (ONLINE, pp): Delta_STR= -0.92±1.19 | Delta_STR|AO= -0.79±1.37 | I(t)= +0.13±0.91 | seeds_I=[0.32, 1.2, -0.43, 0.23, -0.67]
+  Contrasts (FINAL , pp): Delta_STR= +1.16±1.47 | Delta_STR|AO= +0.09±0.36 | I(t)= -1.07±1.40 | seeds_I=[-0.8, 0.5, -1.25, -2.65, -1.15]
+
+--- Checkpoint Age t = 5 ---
+  Init @ep0: dead=(L1:0.759, L2:0.004) | kappa=(L1:39.7, L2:7904.6) | ||grad||=(L1:0.7711, L2:0.6816)
+  Adam   | online=17.22±5.24% | final=22.82±8.87% | dead(ep5/35)=0.442/0.413 | rev@5=(0.00,0.00) | rev@35=(0.00,0.60)
+  STR    | online=61.64±2.92% | final=96.57±1.33% | dead(ep5/35)=0.115/0.114 | rev@5=(0.75,0.40) | rev@35=(0.73,1.00)
+  AdamO  | online=67.09±0.74% | final=98.39±0.81% | dead(ep5/35)=0.100/0.025 | rev@5=(0.74,0.80) | rev@35=(0.94,1.00)
+  Hybrid | online=71.51±0.86% | final=99.16±0.43% | dead(ep5/35)=0.003/0.000 | rev@5=(1.00,0.80) | rev@35=(1.00,1.00)
+  Contrasts (ONLINE, pp): Delta_STR=+44.42±4.37 | Delta_STR|AO= +4.42±1.05 | I(t)=-40.00±4.46 | seeds_I=[-43.3, -43.98, -36.22, -36.76, -39.75]
+  Contrasts (FINAL , pp): Delta_STR=+73.75±8.52 | Delta_STR|AO= +0.77±0.69 | I(t)=-72.98±8.92 | seeds_I=[-77.7, -80.45, -62.65, -68.9, -75.2]
+
+--- Checkpoint Age t = 15 ---
+  Init @ep0: dead=(L1:0.995, L2:0.564) | kappa=(L1:49.9, L2:2471.1) | ||grad||=(L1:0.1446, L2:0.3613)
+  Adam   | online=12.01±1.74% | final=13.91±3.66% | dead(ep5/35)=0.801/0.795 | rev@5=(0.00,0.00) | rev@35=(0.00,0.02)
+  STR    | online=43.59±23.34% | final=74.39±44.21% | dead(ep5/35)=0.509/0.428 | rev@5=(0.30,0.52) | rev@35=(0.29,0.77)
+  AdamO  | online=67.66±1.63% | final=98.79±0.49% | dead(ep5/35)=0.116/0.027 | rev@5=(0.79,0.97) | rev@35=(0.95,0.99)
+  Hybrid | online=69.95±1.35% | final=98.99±0.98% | dead(ep5/35)=0.029/0.001 | rev@5=(0.98,0.97) | rev@35=(1.00,1.00)
+  Contrasts (ONLINE, pp): Delta_STR=+31.58±22.01 | Delta_STR|AO= +2.29±1.69 | I(t)=-29.30±23.29 | seeds_I=[-39.48, 4.01, -40.13, -36.29, -34.6]
+  Contrasts (FINAL , pp): Delta_STR=+60.48±41.99 | Delta_STR|AO= +0.20±1.45 | I(t)=-60.28±40.71 | seeds_I=[-76.45, -1.65, -74.25, -74.6, -74.45]
+
+--- Checkpoint Age t = 30 ---
+  Init @ep0: dead=(L1:0.996, L2:0.810) | kappa=(L1:50.1, L2:3375.6) | ||grad||=(L1:0.1319, L2:0.2765)
+  Adam   | online=12.01±1.64% | final=13.07±2.71% | dead(ep5/35)=0.929/0.911 | rev@5=(0.00,0.00) | rev@35=(0.00,0.00)
+  STR    | online=42.28±21.79% | final=74.09±43.76% | dead(ep5/35)=0.593/0.476 | rev@5=(0.29,0.42) | rev@35=(0.29,0.71)
+  AdamO  | online=67.02±0.93% | final=98.88±0.39% | dead(ep5/35)=0.122/0.030 | rev@5=(0.80,0.95) | rev@35=(0.95,0.99)
+  Hybrid | online=68.16±1.77% | final=99.22±0.50% | dead(ep5/35)=0.062/0.004 | rev@5=(0.95,0.93) | rev@35=(0.99,1.00)
+  Contrasts (ONLINE, pp): Delta_STR=+30.27±21.38 | Delta_STR|AO= +1.14±1.62 | I(t)=-29.13±22.89 | seeds_I=[-40.85, 3.36, -32.32, -37.05, -38.82]
+  Contrasts (FINAL , pp): Delta_STR=+61.02±42.61 | Delta_STR|AO= +0.34±0.65 | I(t)=-60.68±42.68 | seeds_I=[-79.4, 0.5, -70.2, -77.65, -76.65]
+
+=== PART E: UNIFIED EPOCH-CACHED SVD CONTINUAL COMPARISON (3 seeds, 30 tasks x 35 ep, bs=256, lr=1e-3, all matrix layers) ===
+  Adam       | first5=0.6758 | mean=0.2115±0.0073 | last5=0.1086±0.0008 | dead=0.564 | kappa=2948.2
+  STR_f5     | first5=0.9720 | mean=0.7887±0.0129 | last5=0.6560±0.0233 | dead=0.007 | kappa=758.2
+  STR_all    | first5=0.8780 | mean=0.7187±0.0169 | last5=0.5559±0.0163 | dead=0.086 | kappa=437.5
+  AdamO_f5   | first5=0.7447 | mean=0.4481±0.0505 | last5=0.3707±0.0527 | dead=0.221 | kappa=12740.8
+  AdamO_all  | first5=0.9107 | mean=0.8747±0.0318 | last5=0.8705±0.0252 | dead=0.004 | kappa=435.0
+  Hybrid_f5  | first5=0.9756 | mean=0.9322±0.0028 | last5=0.9185±0.0032 | dead=0.000 | kappa=144.2
+Part E elapsed: 574.9s
