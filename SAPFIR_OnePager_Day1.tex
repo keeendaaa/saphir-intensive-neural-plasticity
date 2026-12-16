@@ -1,0 +1,90 @@
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=0.85in,bottom=0.85in,left=0.95in,right=0.95in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{microtype}
+\usepackage{titlesec}
+
+% Match clean academic styling of reference template
+\linespread{1.06}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.85em}{}
+\titlespacing*{\section}{0pt}{1.15em plus 0.2em minus 0.1em}{0.45em plus 0.1em}
+
+\setlength{\parskip}{0pt}
+\setlength{\parindent}{1.5em}
+\pagestyle{plain}
+
+\begin{document}
+
+% Centered Title + Rule + Author Block
+\begin{center}
+  {\LARGE\bfseries Beyond the Spectrum: Does Weight Conditioning or\\[0.22em]
+  Singular Orientation Limit Neural Plasticity?\par}
+  \vspace{0.65em}
+  \noindent\rule{\linewidth}{0.5pt}
+  \vspace{0.55em}
+  {\normalsize Team 1 --- SAPFIR AI Intensive\par}
+\end{center}
+\vspace{0.45em}
+
+\section{Research Question}
+Does loss of plasticity in continual learning stem from an ill-conditioned weight spectrum (singular values), from singular-vector orientations at a fixed spectrum, or from parameterization and optimization dynamics?
+
+\section{Existing Knowledge}
+Neural networks trained sequentially across non-stationary tasks progressively lose their ability to learn new tasks, a phenomenon linked to dormant units, unbounded weight growth, and rank collapse (Dohare et al., 2024; Lyle et al., 2023, 2024). Mitigation strategies broadly split into neuron-level resetting (ReDo; GraMa/ReGraMa) and spectral or dynamical-isometry regularization, including singular-value clipping (SingularClip; Kastner et al., 2026), decoupled orthogonalization (AdamO; Rosseau et al., 2026), and spectral conditioning bounds (Lewandowski et al., 2025). Yet positive scale invariance of ReLU networks (Dinh et al., 2017) implies that functionally identical models can inhabit sharply different parameter geometries, leaving open whether poor conditioning $\kappa(W)$ is the causal bottleneck or merely a correlate of representation and optimizer state.
+
+\medskip
+\noindent\textbf{Expected Contribution and Novelty.}\enspace We introduce a causal $2\times 2$ factorial disentanglement on frozen aged checkpoints coupled with exact function-preserving rescaling ($\max|\Delta f| \le 10^{-7}$). This design tests whether networks with \emph{identical singular spectra} exhibit different plasticity and whether \emph{functionally identical} networks with identical $\kappa(W)$ differ in learning dynamics. We complement this mechanistic probe with transition-localized Spectral Transition Recruiting (STR), isolating when weak-mode preconditioning prevents versus recovers plasticity.
+
+\section{Data}
+We evaluate plasticity on two complementary continual MNIST benchmarks and one external-validity CNN boundary test. \emph{Random-Label MNIST} serves as a pure plasticity stress test ($n=2{,}000$ images, $35$ epochs/task, $T=30$ aging tasks, evaluated via memorization accuracy). \emph{Permuted MNIST} tests continual generalization under fixed pixel permutations ($n=10{,}000$ train / $2{,}000$ test, $10$ epochs/task, $T=30$ tasks, evaluated via test accuracy). To test boundary conditions beyond MLPs, we include a \emph{CIFAR-10} small CNN ($32$--$64$--$128$ channels, $15$ tasks) under both Label-Shuffled and Random-Label protocols.
+
+We study two core architectures spanning distinct failure regimes: a shallow \texttt{784-256-10} MLP with $\text{LayerNorm}\!\to\!\text{ReLU}$ (the SingularClip setting) and a deep \texttt{784-256-256-10} plain-ReLU MLP (the dead-ReLU collapse setting), supplemented by Depth-4/6 MLPs and GELU ablations. All inputs are standardized per split with zero train--test leakage; factorial probes use $5$ paired random seeds per condition and continual sweeps use $3$ seeds. All datasets are public, open-license vision benchmarks with no personal data.
+
+\section{Method}
+We perform a controlled single-probe $2\times 2$ factorial intervention on frozen aged checkpoints ($T=30$) with freshly reset Adam moments (plus an \texttt{Aged-KeepOpt} control retaining optimizer state). Four intervention families isolate spectrum, orientation, and parameterization: (i)~Haar-random orthogonal rotations preserving exact singular values (\texttt{Rot-Both}, \texttt{Rot-Left} $U$, \texttt{Rot-Right} $V$); (ii)~Frobenius-norm-matched post-hoc spectral clipping (\texttt{Clip-NM}, $\kappa=4$, isolating SingularClip's spectral hypothesis without continual training); (iii)~spectral whitening (\texttt{White}, $\kappa=1$) and factorial combinations (\texttt{Rot-Clip}, \texttt{Rot-White}); and (iv)~exact function-preserving ReLU rescaling (\texttt{Scale-Down} $c=0.25$, \texttt{Scale-Up} $c=4$, \texttt{Random-D}, \texttt{Balance-D}, verified $\max|\Delta f|\le 10^{-7}$).
+
+\medskip
+\noindent\textbf{Alternative Approach.}\enspace Rather than one-shot post-hoc weight surgery, we evaluate continual transition-localized gradient preconditioning in the singular basis: Spectral Transition Recruiting (STR), which scales singular-mode gradients by $s_k \propto (\sigma_k+\varepsilon)^{-\alpha}$ during the first $K=5$ epochs per task (with a task-agnostic EMA loss-spike auto-trigger), paired with continuous decoupled isometry (\texttt{AdamO}). To directly bridge continual prevention and post-collapse recovery, we run matched-age intervention timing probes at checkpoints $t \in \{0, 5, 15, 30\}$.
+
+\section{Evaluation}
+Primary metrics are sample-weighted online probe accuracy $A_{\text{online}}$ and final probe accuracy, explicitly separated into \emph{final memorization} (Random-Label) and \emph{final test generalization} (Permuted MNIST). For each intervention $j$, we compute normalized recovery $R_j = (A_j - A_{\text{Aged}})/(A_{\text{Fresh}} - A_{\text{Aged}})$, paired $95\%$ $t$-confidence intervals ($n=5$ seeds), and $2\times 2$ factorial interaction contrasts $I = A_{\text{Rot+White}} - A_{\text{Rot}} - A_{\text{White}} + A_{\text{Aged}}$ to quantify additivity versus overlapping recovery mechanisms.
+
+Mechanistic controls validate STR against confounding step-size effects: layer-wise Adam displacement norm-matched STR (\texttt{STR-NM}), randomly permuted singular-mode multipliers (\texttt{STR-Shuffled-NM}), and per-layer dead-unit revival and $\kappa(W)$ trajectories. \emph{Falsification criteria:} if \texttt{Clip-NM} matches or exceeds \texttt{Rot-Both} at fixed norm, or if \texttt{Scale-Down} yields zero recovery on \texttt{deep\_pmnist}, the non-spectral hypothesis is refuted; if \texttt{STR-NM} loses its gain or \texttt{STR-Shuffled-NM} matches \texttt{STR-NM}, the weak-mode recruiting mechanism is refuted. All code, seeds, and checkpoint manifests are logged for full reproducibility.
+
+\section{Work Plan for Day Two}
+
+\noindent\textbf{Minimum Scope.}\enspace Execute the matched-age intervention timing study ($t\in\{0,5,15,30\}$, $5$ paired seeds, logging dead-unit revival and interaction $I(t)$); unify epoch-cached SVD continual comparisons (closing the per-step vs.\ cached SVD gap); complete formal Appendix proofs (sign-free first-order Proposition~1 and non-oscillatory switching Lemma); and assemble verified tables and figures.
+
+\medskip
+\noindent\textbf{Presentation Materials.}\enspace A $2\times 2$ factorial recovery and interaction chart; an online-vs.-final divergence plot on \texttt{deep\_pmnist}; a dose-response and norm-matched/shuffled control plot; a matched-age timing curve $I(t)$; and a summary table with $95\%$ CIs and explicit failure boundaries (Depth-6 plain ReLU, CIFAR-10 CNN).
+
+\vspace{0.85em}
+\begingroup
+\renewcommand{\arraystretch}{1.15}
+\noindent\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{1.55cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{5.8cm} @{}}
+\toprule
+\textbf{Stage} & \textbf{Tasks} & \textbf{Verifiable Outcome} \\
+\midrule
+Sprint 1\newline 80 min &
+Run matched-age timing probes ($t \in \{0,5,15,30\}$, $5$ paired seeds, 4 branches: \texttt{Adam}, \texttt{STR}, \texttt{AdamO}, \texttt{Hybrid}) and unified epoch-cached SVD continual comparison; verify dead-unit revival and $\kappa(W)$ logs. &
+Paired seed JSON logs for all timing and cached-SVD runs; verified dead-unit revival and interaction $I(t)$ metrics with $95\%$ CIs. \\
+\addlinespace[0.55em]
+Sprint 2\newline 70 min &
+Compute full online/final matrices, factorial contrasts $I$, and norm-matched/shuffled controls; finalize Appendix proofs (first-order Prop.~1 and non-oscillatory switching Lemma) and regenerate all publication figures. &
+Five publication-ready PDF figures, full online-vs.-final summary tables (separating memorization vs.\ test generalization), and verified Appendix proofs. \\
+\addlinespace[0.55em]
+Sprint 3\newline 70 min &
+Tighten paper manuscript with mechanistic narrative and honest failure boundaries (Depth-6, CIFAR-10 CNN); prepare defense slides and compile reproducibility archive with scripts and manifests. &
+Zero-error compiled paper PDF, defense slide deck following template, and clean reproducibility archive. \\
+\bottomrule
+\end{tabularx}
+\endgroup
+
+\end{document}
