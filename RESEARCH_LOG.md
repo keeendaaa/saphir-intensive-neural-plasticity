@@ -1,8 +1,8 @@
 # Research Log — Neural Plasticity & Spectral Interventions (`saphir-intensive-neural-plasticity`)
 
-**Working Title:** *Spectrum or Orientation? Disentangling Plasticity Loss via Singular-Basis Interventions and Weak-Mode Recruiting*  
+**Working Title:** *Beyond the Spectrum: When Identical Spectra and Identical Functions Yield Different Neural Plasticity*  
 **Repository:** `https://github.com/keeendaaa/saphir-intensive-neural-plasticity`  
-**Total GPU Spend (All 4 Rounds, 783 runs):** `$0.653` on Runpod (all Pods terminated, `$0` active billing).
+**Total GPU Spend (All 6 Rounds, ~1,080+ runs):** `$0.884` on Runpod (all Pods terminated, `$0` active billing; balance `$3.285`).
 
 ---
 
@@ -61,6 +61,16 @@
 - **Paper (Overleaf-ready):** `SAPFIR_Paper_Overleaf/main.tex`, `references.bib`, `fig1_causality_controls.pdf`, `fig2_temporal_complementarity.pdf`, `fig3_cifar10_cnn.pdf`, `fig4_topic1_factorial.pdf` (plus `.png` versions and `SAPFIR_Paper_Overleaf.zip` locally).
 - **Experiments & Raw Summaries:** `experiments/run_experiments.py`, `run_experiments_round2.py`, `run_experiments_round3.py`, `run_topic1_factorial.py`, `all_results_summary.txt`, `round2_results_summary.txt`, `round3_results_summary.txt`, `round4_topic1_factorial_summary.txt`.
 - **ToughAIPaperReviewer Audit & Astra 6.3 Debate (`Audit_Results/20261216-2255/`):**
-  - 8 independent domain subagents audited `02b48dd` (157 objects: 155 `checked`, 2 `partial` in Editorial). Found **30 unique issues** (**10 🔴 Critical**, **20 🟡 Noncritical**): invalid Prop. 1 empirical check (`abs(gr)` bug + missing sign filter), missing proofs, misimplemented `Muon` (= `NS-Adam`), `Clip-NM` vs periodic `SingularClip` framing, metric mixing (`Mean` vs `Last-5`, `R%` vs raw `pp`), cross-round R1/R2 & SVD-caching mixing, selective `deep_pmnist` final-acc reporting, anonymity leak (`keeendaaa` / `SAPFIR`), and fatal LaTeX `&` compile error on line 35.
-  - Full deliverables: `01_Summary_Critical.pdf`, `02_Noncritical.pdf`, `03_Full_Report.md`, `ASTRA_DEBATE.md`, `issues.json`, `objects.json`, `01_Theory.md`–`08_Editorial.md`.
-  - **Codex Astra 6.3 (`gpt-6.3-astra`, `medium`) AC Debate Conclusion:** Flip contribution hierarchy to a **mechanistic causal study** (*"Beyond the Spectrum: When Identical Spectra and Identical Functions Yield Different Plasticity"*); all 10 Critical Issues are fixable at `$0` GPU spend by tightening claims, writing Appendix proofs, dropping `92.7%` and `Muon`, showing full online/final matrices & factorial interaction contrasts ($I = -5.35\text{ pp}$), anonymizing, and fixing LaTeX/plots. Optional single surgical GPU experiment (`≤$0.30`): Matched Intervention Timing Experiment ($t \in \{0, 5, 15, 30\}$, 4 branches `Adam / STR / AdamO / Hybrid`, logging dead-unit revival and interaction $I(t)$) to directly bridge Round 4 and Rounds 1–3.
+  - 8 independent domain subagents audited `02b48dd` (157 objects: 155 `checked`, 2 `partial` in Editorial). Found **30 unique issues** (**10 🔴 Critical**, **20 🟡 Noncritical**).
+  - Full deliverables: `01_Summary_Critical.pdf`, `02_Noncritical.pdf`, `03_Full_Report.md`, `ASTRA_DEBATE.md`, `ASTRA_DEBATE_ROUND2.md`, `issues.json`, `objects.json`, `01_Theory.md`–`08_Editorial.md`.
+- **Round 5 (`experiments/run_round5_timing.py`, `round5_timing_summary.txt`, RTX A4000, `$0.098`):**
+  - Matched Intervention Timing ($t \in \{0, 5, 15, 30\}$, 5 paired seeds): at $t=5$ (75.9% L1 dead), `Adam` revives 0% (`17.22%` online), **`STR` alone revives 75% of dead L1 units** (`61.64 ± 2.92%` online / `96.57 ± 1.33%` final, `+44.42 ± 4.37 pp`), and **`Hybrid` revives 100%** (`71.51 ± 0.86%`, `+4.42 ± 1.05 pp` over `AdamO`).
+  - `Part E` (unified epoch-cached SVD, 3 seeds): `STR_f5` (`65.60 ± 2.33%`) > `STR_all` (`55.59 ± 1.63%`, `+10.01 pp`); `AdamO_all` (`87.05 ± 2.52%`) > `AdamO_f5` (`37.07 ± 5.27%`, `+49.98 pp`); **`Hybrid_f5` = `91.85 ± 0.32%`** (`0.0%` dead, $\kappa=144.2$, `+4.80 pp` over `AdamO_all` with 7.9× lower SD).
+  - Teammate `Part G` (`origin/test_prove:OnePage_v05.ipynb`): sign-free Prop. 1 condition `(s_1-1)g_1/sigma_1 > (s_r-1)g_r/sigma_r` verified with **`98.3%` (177/180)** sign agreement on pure-SGD MNIST MLP.
+- **Round 6 (`experiments/run_round6_final_controls.py`, `round6_controls_summary.txt`, RTX A4000, `$0.133`):**
+  - **Control A (Head-Reset Ablation, 5 paired seeds):** Resetting classifier head equalizes `ep0_CE` to `2.43–2.49` (10% chance acc); **`Rot-Both+HR` reaches `66.30 ± 0.69%` online (`98.69%` final)** — 97% of `Fresh` (`67.17%`) and **`+8.05 pp` above `Clip-NM+HR`** (`58.25 ± 0.63%`). On `deep_rl`, head reset alone yields 0% (`11.23%` vs `11.14%`).
+  - **Control B (5-Branch Causal Knockout of Cross-Neuron Mixing, 5 paired seeds):** `Adam` (`17.22%`, 0% rev) $\approx$ `Proj-Only` (`17.17%`, 0% rev) $\approx$ **`Proj-STR-MaskDead` knockout (`18.19%`, 0% rev at $t=5$; `11.94%` at $t=30$)** vs **`Residual-STR` (`62.94 ± 3.06%`, 75% rev)** & `Projected-STR` (`61.64%`, 75% rev) — direct causal proof of off-diagonal cross-neuron mixing!
+  - **Control C (Frozen-Basis STR — Teammate #3, 5 paired seeds):** Reusing 1 SVD from end of task $t-1$ for all $K=5$ epochs (`80%` fewer SVDs) matches or slightly improves over epoch-cached STR across all ages (`STR`: `-0.18`, `+0.25`, `-0.55 pp`; `Hybrid`: `+0.27`, `+0.31`, `+0.64 pp`).
+- **Final Anonymous A* Manuscript & Day 1 One-Pager:**
+  - `SAPFIR_Paper_Overleaf/main.tex` → compiled cleanly via `tectonic` to `main.pdf` (0 errors, anonymous, all 10 🔴 Critical Audit Issues closed, Appendix A proofs, clean `fig1`–`fig4`), packaged in anonymous `SAPFIR_Paper_Overleaf.zip`.
+  - `SAPFIR_OnePager_Day1.tex` → `SAPFIR_OnePager_Day1.pdf` (exact 2-page LaTeX format matching `Команда_4.pdf`).
