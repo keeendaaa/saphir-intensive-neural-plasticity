@@ -1,0 +1,66 @@
+=== CONTROL A: HEAD-RESET ABLATION & 2x2 CURVES (5 seeds, 95% t-CI, 308.7s) ===
+
+--- shallow_rl ---
+  Fresh        | ep0_acc=10.11% | ep0_CE= 2.373 | logit_RMS= 0.40 | online=67.17±1.23% | final=98.75±0.44%
+  Aged         | ep0_acc=10.20% | ep0_CE= 3.375 | logit_RMS= 2.11 | online=38.10±2.09% | final=69.84±1.87%
+  Aged+HR      | ep0_acc=10.72% | ep0_CE= 2.430 | logit_RMS= 0.53 | online=55.28±0.42% | final=93.59±0.64%
+  Clip-NM      | ep0_acc=10.36% | ep0_CE= 6.580 | logit_RMS= 5.02 | online=35.26±1.93% | final=61.94±2.96%
+  Clip-NM+HR   | ep0_acc=10.35% | ep0_CE= 2.436 | logit_RMS= 0.55 | online=58.25±0.63% | final=95.04±0.44%
+  Rot-Both     | ep0_acc= 9.65% | ep0_CE=13.250 | logit_RMS=10.68 | online=44.12±1.46% | final=80.18±2.91%
+  Rot-Both+HR  | ep0_acc= 9.90% | ep0_CE= 2.487 | logit_RMS= 0.66 | online=66.30±0.69% | final=98.69±0.20%
+  White        | ep0_acc= 9.84% | ep0_CE= 9.008 | logit_RMS= 6.94 | online=38.67±1.33% | final=67.94±1.76%
+  White+HR     | ep0_acc= 9.99% | ep0_CE= 2.458 | logit_RMS= 0.59 | online=61.79±0.67% | final=96.61±0.83%
+
+--- deep_rl ---
+  Fresh        | ep0_acc= 9.95% | ep0_CE= 2.308 | logit_RMS= 0.10 | online=66.23±0.87% | final=98.56±0.49%
+  Aged         | ep0_acc=10.44% | ep0_CE= 2.305 | logit_RMS= 0.27 | online=11.14±0.91% | final=11.36±0.70%
+  Aged+HR      | ep0_acc= 9.91% | ep0_CE= 2.304 | logit_RMS= 0.07 | online=11.23±0.83% | final=11.36±0.70%
+  Clip-NM      | ep0_acc=10.00% | ep0_CE= 4.159 | logit_RMS= 2.51 | online=71.56±1.77% | final=99.27±0.55%
+  Clip-NM+HR   | ep0_acc=10.20% | ep0_CE= 2.364 | logit_RMS= 0.38 | online=76.37±0.40% | final=99.87±0.10%
+  Rot-Both     | ep0_acc=10.08% | ep0_CE= 3.079 | logit_RMS= 1.80 | online=77.03±1.57% | final=99.71±0.22%
+  Rot-Both+HR  | ep0_acc= 9.74% | ep0_CE= 2.395 | logit_RMS= 0.46 | online=72.69±0.42% | final=99.11±0.61%
+  White        | ep0_acc=10.27% | ep0_CE= 2.860 | logit_RMS= 1.43 | online=81.83±0.56% | final=99.90±0.11%
+  White+HR     | ep0_acc=10.47% | ep0_CE= 2.363 | logit_RMS= 0.38 | online=77.44±0.29% | final=99.75±0.35%
+
+=== CONTROL B: 5-BRANCH REVIVAL MECHANISM ISOLATION (5 paired seeds, 95% t-CI) ===
+
+--- Age t = 5 ---
+  Adam               | online=17.22±5.24% | final=22.82±8.87% | revL1@5=0.00 | revL1@35=0.00
+  Proj-Only          | online=17.17±4.68% | final=22.74±7.64% | revL1@5=0.00 | revL1@35=0.00
+  Residual-STR       | online=62.94±3.06% | final=96.76±1.63% | revL1@5=0.75 | revL1@35=0.72
+  Projected-STR      | online=61.64±2.92% | final=96.57±1.33% | revL1@5=0.75 | revL1@35=0.73
+  Proj-STR-MaskDead  | online=18.19±5.09% | final=25.18±8.78% | revL1@5=0.00 | revL1@35=0.00
+
+--- Age t = 30 ---
+  Adam               | online=12.01±1.64% | final=13.07±2.71% | revL1@5=0.00 | revL1@35=0.00
+  Proj-Only          | online=12.01±1.67% | final=13.33±2.70% | revL1@5=0.00 | revL1@35=0.00
+  Residual-STR       | online=44.37±23.23% | final=75.64±44.81% | revL1@5=0.32 | revL1@35=0.32
+  Projected-STR      | online=42.28±21.79% | final=74.09±43.76% | revL1@5=0.29 | revL1@35=0.29
+  Proj-STR-MaskDead  | online=11.94±1.33% | final=13.37±2.51% | revL1@5=0.00 | revL1@35=0.00
+
+=== CONTROL C: FROZEN-BASIS STR vs EPOCH-CACHED RESIDUAL STR (5 paired seeds, 95% t-CI) ===
+
+--- Age t = 5 ---
+  STR_epoch      | online=62.94±3.06% | final=96.76±1.63% | revL1@1/5=0.62/0.75 | wall=3.94s | drift=0.000 | cos=1.000
+  STR_frozen     | online=62.76±3.45% | final=96.55±1.29% | revL1@1/5=0.62/0.74 | wall=3.55s | drift=0.187 | cos=0.977
+  Hybrid_epoch   | online=72.39±1.12% | final=99.14±0.55% | revL1@1/5=0.77/0.99 | wall=4.39s | drift=0.000 | cos=1.000
+  Hybrid_frozen  | online=72.66±0.89% | final=99.08±0.57% | revL1@1/5=0.77/0.98 | wall=4.26s | drift=0.193 | cos=0.975
+  Paired Frozen - Epoch (online, pp): STR=-0.18±0.77 | Hybrid=+0.27±0.70
+
+--- Age t = 15 ---
+  STR_epoch      | online=42.69±22.64% | final=72.98±43.20% | revL1@1/5=0.24/0.27 | wall=3.83s | drift=0.000 | cos=1.000
+  STR_frozen     | online=42.95±22.75% | final=72.98±43.23% | revL1@1/5=0.24/0.29 | wall=3.71s | drift=0.148 | cos=0.782
+  Hybrid_epoch   | online=70.77±1.28% | final=99.42±0.22% | revL1@1/5=0.68/0.97 | wall=3.52s | drift=0.000 | cos=1.000
+  Hybrid_frozen  | online=71.08±1.03% | final=99.48±0.31% | revL1@1/5=0.68/0.96 | wall=3.96s | drift=0.183 | cos=0.937
+  Paired Frozen - Epoch (online, pp): STR=+0.25±1.01 | Hybrid=+0.31±0.78
+
+--- Age t = 30 ---
+  STR_epoch      | online=44.37±23.23% | final=75.64±44.81% | revL1@1/5=0.27/0.32 | wall=3.49s | drift=0.000 | cos=1.000
+  STR_frozen     | online=43.82±22.87% | final=74.95±44.39% | revL1@1/5=0.27/0.33 | wall=3.76s | drift=0.148 | cos=0.782
+  Hybrid_epoch   | online=69.17±1.66% | final=98.95±0.21% | revL1@1/5=0.66/0.93 | wall=4.27s | drift=0.000 | cos=1.000
+  Hybrid_frozen  | online=69.81±1.46% | final=99.29±0.43% | revL1@1/5=0.66/0.95 | wall=3.90s | drift=0.182 | cos=0.938
+  Paired Frozen - Epoch (online, pp): STR=-0.55±2.28 | Hybrid=+0.64±0.70
+
+Total Controls B+C elapsed: 920.9s
+
+=== GRAND TOTAL ELAPSED: 1362.7s on cuda ===
