@@ -29,7 +29,7 @@
   \vspace{0.65em}
   \noindent\rule{\linewidth}{0.5pt}
   \vspace{0.55em}
-  {\normalsize Team 1 --- SAPFIR AI Intensive\par}
+  {\normalsize Daniil Evgenyevich Vershinin, Vladimir Olegovich Mironov, Yaroslav Dmitrievich Shchenyaev\par}
 \end{center}
 \vspace{0.45em}
 
@@ -64,27 +64,5 @@ Mechanistic controls validate STR against confounding step-size effects: layer-w
 
 \medskip
 \noindent\textbf{Presentation Materials.}\enspace A $2\times 2$ factorial recovery and interaction chart; an online-vs.-final divergence plot on \texttt{deep\_pmnist}; a dose-response and norm-matched/shuffled control plot; a matched-age timing curve $I(t)$; and a summary table with $95\%$ CIs and explicit failure boundaries (Depth-6 plain ReLU, CIFAR-10 CNN).
-
-\vspace{0.85em}
-\begingroup
-\renewcommand{\arraystretch}{1.15}
-\noindent\begin{tabularx}{\linewidth}{@{} >{\raggedright\arraybackslash}p{1.55cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{5.8cm} @{}}
-\toprule
-\textbf{Stage} & \textbf{Tasks} & \textbf{Verifiable Outcome} \\
-\midrule
-Sprint 1\newline 80 min &
-Run matched-age timing probes ($t \in \{0,5,15,30\}$, $5$ paired seeds, 4 branches: \texttt{Adam}, \texttt{STR}, \texttt{AdamO}, \texttt{Hybrid}) and unified epoch-cached SVD continual comparison; verify dead-unit revival and $\kappa(W)$ logs. &
-Paired seed JSON logs for all timing and cached-SVD runs; verified dead-unit revival and interaction $I(t)$ metrics with $95\%$ CIs. \\
-\addlinespace[0.55em]
-Sprint 2\newline 70 min &
-Compute full online/final matrices, factorial contrasts $I$, and norm-matched/shuffled controls; finalize Appendix proofs (first-order Prop.~1 and non-oscillatory switching Lemma) and regenerate all publication figures. &
-Five publication-ready PDF figures, full online-vs.-final summary tables (separating memorization vs.\ test generalization), and verified Appendix proofs. \\
-\addlinespace[0.55em]
-Sprint 3\newline 70 min &
-Tighten paper manuscript with mechanistic narrative and honest failure boundaries (Depth-6, CIFAR-10 CNN); prepare defense slides and compile reproducibility archive with scripts and manifests. &
-Zero-error compiled paper PDF, defense slide deck following template, and clean reproducibility archive. \\
-\bottomrule
-\end{tabularx}
-\endgroup
 
 \end{document}
