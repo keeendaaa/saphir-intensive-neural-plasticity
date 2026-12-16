@@ -3,3 +3,13 @@ __pycache__/
 .DS_Store
 *.zip
 .vscode/
+Audit_Results/*/work/
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fdb_latexmk
+*.fls
