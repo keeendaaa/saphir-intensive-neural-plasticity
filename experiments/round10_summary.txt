@@ -1,0 +1,9 @@
+=== ROUND 10: REDESIGNED CONTINUAL LEARNING (Permuted MNIST, val_acc + best-ckpt transition) ===
+  Reference_Fresh_Adam           | mean_A*=0.8753±0.0026 | 106.5s
+  Adam                           | A=0.8629±0.0011 | P=0.9859 | G=+0.0124 | dead=0.356 | kappa=1807.0 | 109.8s
+  AdamO                          | A=0.8735±0.0007 | P=0.9980 | G=+0.0018 | dead=0.061 | kappa=1358.0 | 121.2s
+  STR_f5                         | A=0.8509±0.0024 | P=0.9722 | G=+0.0244 | dead=0.131 | kappa= 578.0 | 121.7s
+  STR_frozen_cos                 | A=0.8518±0.0001 | P=0.9731 | G=+0.0235 | dead=0.017 | kappa= 376.5 | 137.4s
+  Hybrid_frozen_cos              | A=0.8704±0.0012 | P=0.9945 | G=+0.0048 | dead=0.005 | kappa= 172.0 | 143.2s
+  AdamO_DeadGradCorr             | A=0.8736±0.0008 | P=0.9981 | G=+0.0017 | dead=0.000 | kappa=1093.6 | 151.7s
+Total elapsed: 891.5s
