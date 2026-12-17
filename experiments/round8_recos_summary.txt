@@ -1,0 +1,12 @@
+=== PART 1: RECOS vs COS DIAGNOSTIC (5 seeds, 333.4s) ===
+  Scale-Down invariance: h1 cos=0.8000, h1 recos=0.8000 | out cos=1.0000, out recos=1.0000
+  Frozen vs Live Operator @t= 5: cos=0.9769±0.0022 | recos=0.9777±0.0021 | gap(recos-cos)=+0.0008
+  Frozen vs Live Operator @t=15: cos=0.9780±0.0018 | recos=0.9788±0.0016 | gap(recos-cos)=+0.0007
+  Frozen vs Live Operator @t=30: cos=0.9770±0.0010 | recos=0.9780±0.0009 | gap(recos-cos)=+0.0010
+
+=== PART 2: RECOS-ADAPTIVE RELAXATION GATE (3 seeds, 30 tasks x 35 ep, bs=256) ===
+  STR_frozen_cos_sched   | first5=0.9266 | mean=0.7015±0.0627 | last5=0.5805±0.0959 | dead=0.024 | avg_gamma=0.500 | 101.6s
+  STR_recos_grad_gate    | first5=0.9076 | mean=0.6707±0.0317 | last5=0.4385±0.0290 | dead=0.087 | avg_gamma=0.875 | 95.4s
+  STR_cos_grad_gate      | first5=0.9091 | mean=0.6961±0.0406 | last5=0.4936±0.0631 | dead=0.085 | avg_gamma=0.881 | 83.9s
+  Hybrid_recos_gate      | first5=0.9217 | mean=0.9561±0.0018 | last5=0.9627±0.0027 | dead=0.001 | avg_gamma=0.933 | 99.3s
+Part 2 elapsed: 380.2s

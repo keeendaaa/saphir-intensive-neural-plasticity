@@ -79,6 +79,14 @@
     - `STR_frozen_cos` (frozen $s_k$, cosine relaxation $1 \to 0$ over 35 ep): **`first5 0.9266 / mean 0.7015±0.0627 / last5 0.5805±0.0959`**, `dead 2.4%`, $\kappa=1512.6$ (**+12.0 pp** Last-5 over `STR_f5_epoch`, best early-task accuracy!)
     - `STR_frozen_exp5` ($\gamma_e = e^{-e/5}$, too fast decay): `mean 0.4737 / last5 0.3040±0.0665`, `dead 11.8%`
     - `Hybrid_frozen_exp5` (`STR_frozen_exp5 + AdamO`): `mean 0.9208±0.0098 / last5 0.8951±0.0060`, `dead 0.7%`, $\kappa=473.4$
+- **Round 8 (`experiments/run_round8_recos.py`, `round8_recos_summary.txt`, RTX A4000, ~12 min, ~`$0.05`):**
+  - Evaluated `recos` (`arXiv:2602.05266`, Xinbo Ai 2026) as a diagnostic metric and adaptive relaxation gate ($\gamma_e = 1 - \max(0, \mathrm{recos}(G_e, G_{e-1}))$):
+    - **Diagnostic (5 seeds, `deep_rl`):** `Frozen vs Live STR` operator concordance is `recos = 0.9777–0.9788` vs `cos = 0.9769–0.9780` (`+0.0007–0.0010`); `Scale-Down` output invariance gives `1.0000` on both.
+    - **Adaptive Gate (3 seeds, 30 tasks × 35 ep, `bs=256`, frozen SVD):**
+      - `STR_frozen_cos_sched`: `mean 0.7015±0.0627 / last5 0.5805±0.0959` (`avg_gamma=0.500`, `dead 2.4%`)
+      - `STR_recos_grad_gate`: `mean 0.6707±0.0317 / last5 0.4385±0.0290` (`avg_gamma=0.875`, `dead 8.7%`)
+      - `STR_cos_grad_gate`: `mean 0.6961±0.0406 / last5 0.4936±0.0631` (`avg_gamma=0.881`, `dead 8.5%`)
+      - **`Hybrid_recos_gate` (`STR_recos_grad_gate + AdamO`):** **`mean 0.9561±0.0018 / last5 0.9627±0.0027`**, `dead 0.1%`, `avg_gamma=0.933` (**+4.42 pp** above `Hybrid_f5` `0.9185` and **+9.22 pp** above `AdamO_all` `0.8705`!).
 - **Final Anonymous A* Manuscript & Day 1 One-Pager:**
   - `SAPFIR_Paper_Overleaf/main.tex` → compiled cleanly via `tectonic` to `main.pdf` (0 errors, anonymous, all 10 🔴 Critical Audit Issues closed, Appendix A proofs, clean `fig1`–`fig4`), packaged in anonymous `SAPFIR_Paper_Overleaf.zip`.
   - `SAPFIR_OnePager_Day1.tex` → `SAPFIR_OnePager_Day1.pdf` (exact 2-page LaTeX format matching `Команда_4.pdf`).
