@@ -1,0 +1,12 @@
+category,method,status,operator,svd_refresh,schedule,seeds,first5_acc_pct,mean_acc_pct,mean_sd_pct,last5_acc_pct,last5_sd_pct,dead_pct,kappa_mean,avg_gamma,source
+1_adam,Adam,MEASURED,none,none,none,3,67.58,21.15,0.73,10.86,0.08,56.4,2948.2,,round5_timing_summary.txt / round7_summary.txt
+2_adamo,AdamO_all,MEASURED,AdamO,none,continuous_all_35_ep,3,91.07,87.47,3.18,87.05,2.52,0.4,435.0,,round5_timing_summary.txt
+3_str,Projected_STR_f5,MEASURED,Projected,epoch,first_5_ep,3,97.20,78.87,1.29,65.60,2.33,0.7,758.2,0.143,round5_timing_summary.txt
+3_str,Residual_STR_f5,MEASURED,Residual,epoch,first_5_ep,3,91.55,59.23,2.22,46.06,6.21,5.0,351.6,0.143,round7_summary.txt
+4_str_fixed_cos,STR_frozen_cos,MEASURED,Residual,frozen,cosine_schedule_all_35_ep,3,92.66,70.15,6.27,58.05,9.59,2.4,1512.6,0.500,round7_summary.txt / round8_recos_summary.txt
+4_str_fixed_cos,STR_cos_grad_gate,MEASURED,Residual,frozen,cosine_grad_gate_all_35_ep,3,90.91,69.61,4.06,49.36,6.31,8.5,,0.881,round8_recos_summary.txt
+5_adamo_plus_str_fixed_cos,Hybrid_frozen_cos_sched,NOT_RUN,Residual,frozen,cosine_schedule_plus_AdamO,0,,,,,,,,,,Not run (no new training)
+5_adamo_plus_str_fixed_cos,Hybrid_cos_grad_gate,NOT_RUN,Residual,frozen,cosine_grad_gate_plus_AdamO,0,,,,,,,,,,Not run (no new training)
+ref_hybrid,Hybrid_f5,MEASURED_REF,Projected,epoch,first_5_ep_plus_AdamO,3,97.56,93.22,0.28,91.85,0.32,0.0,144.2,0.143,round5_timing_summary.txt
+ref_hybrid,Hybrid_frozen_exp5,MEASURED_REF,Residual,frozen,exp_tau5_plus_AdamO,3,95.66,92.08,0.98,89.51,0.60,0.7,473.4,0.157,round7_summary.txt
+ref_hybrid,Hybrid_recos_gate,MEASURED_REF,Residual,frozen,recos_grad_gate_plus_AdamO,3,92.17,95.61,0.18,96.27,0.27,0.1,,0.933,round8_recos_summary.txt

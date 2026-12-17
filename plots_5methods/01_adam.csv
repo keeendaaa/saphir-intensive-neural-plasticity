@@ -1,0 +1,6 @@
+method,protocol,setting,seeds,first5_acc_pct,mean_acc_pct,mean_sd_pct,last5_acc_pct,last5_sd_pct,online_acc_pct,online_ci95_pct,final_acc_pct,final_ci95_pct,dead_pct,kappa_mean,wall_time_s,source
+Adam,continual_30tasks_35ep_bs256,baseline,3,67.58,21.15,0.73,10.86,0.08,,,,,56.4,2948.2,53.8,round5_timing_summary.txt / round7_summary.txt
+Adam,probe_age_t0_35ep_bs64,t=0_init,5,,,,,69.68,1.04,98.19,1.85,14.3,,,round5_timing_summary.txt
+Adam,probe_age_t5_35ep_bs64,t=5_75.9pct_dead_L1,5,,,,,17.22,5.24,22.82,8.87,41.3,,,round5_timing_summary.txt / round6_controls_summary.txt
+Adam,probe_age_t15_35ep_bs64,t=15_99.5pct_dead_L1,5,,,,,12.01,1.74,13.91,3.66,79.5,,,round5_timing_summary.txt
+Adam,probe_age_t30_35ep_bs64,t=30_99.6pct_dead_L1,5,,,,,12.01,1.64,13.07,2.71,91.1,,,round5_timing_summary.txt / round6_controls_summary.txt

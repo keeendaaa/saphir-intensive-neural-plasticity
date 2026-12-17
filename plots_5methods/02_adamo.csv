@@ -1,0 +1,7 @@
+method,protocol,setting,seeds,first5_acc_pct,mean_acc_pct,mean_sd_pct,last5_acc_pct,last5_sd_pct,online_acc_pct,online_ci95_pct,final_acc_pct,final_ci95_pct,dead_pct,kappa_mean,source
+AdamO_all,continual_30tasks_35ep_bs256,continuous_lam0.01,3,91.07,87.47,3.18,87.05,2.52,,,,,0.4,435.0,round5_timing_summary.txt
+AdamO_f5,continual_30tasks_35ep_bs256,first5_epochs_lam0.01,3,74.47,44.81,5.05,37.07,5.27,,,,,22.1,12740.8,round5_timing_summary.txt
+AdamO,probe_age_t0_35ep_bs64,t=0_K5_lam0.01,5,,,,,69.65,0.84,98.97,0.54,11.3,,round5_timing_summary.txt
+AdamO,probe_age_t5_35ep_bs64,t=5_K5_lam0.01,5,,,,,67.09,0.74,98.39,0.81,2.5,,round5_timing_summary.txt
+AdamO,probe_age_t15_35ep_bs64,t=15_K5_lam0.01,5,,,,,67.66,1.63,98.79,0.49,2.7,,round5_timing_summary.txt
+AdamO,probe_age_t30_35ep_bs64,t=30_K5_lam0.01,5,,,,,67.02,0.93,98.88,0.39,3.0,,round5_timing_summary.txt

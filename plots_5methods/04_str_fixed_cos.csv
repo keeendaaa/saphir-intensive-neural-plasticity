@@ -1,0 +1,4 @@
+method,operator,svd_refresh,schedule,protocol,seeds,first5_acc_pct,mean_acc_pct,mean_sd_pct,last5_acc_pct,last5_sd_pct,dead_pct,kappa_mean,avg_gamma,wall_time_s,source
+STR_frozen_cos,Residual,frozen,cosine_schedule_all_35_ep,continual_30tasks_35ep_bs256,3,92.66,70.15,6.27,58.05,9.59,2.4,1512.6,0.500,65.5,round7_summary.txt
+STR_frozen_cos_sched,Residual,frozen,cosine_schedule_all_35_ep,continual_30tasks_35ep_bs256,3,92.66,70.15,6.27,58.05,9.59,2.4,,0.500,101.6,round8_recos_summary.txt
+STR_cos_grad_gate,Residual,frozen,cosine_lagged_grad_gate_all_35_ep,continual_30tasks_35ep_bs256,3,90.91,69.61,4.06,49.36,6.31,8.5,,0.881,83.9,round8_recos_summary.txt

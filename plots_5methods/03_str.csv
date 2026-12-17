@@ -1,0 +1,15 @@
+method,operator,svd_refresh,schedule,protocol,seeds,first5_acc_pct,mean_acc_pct,mean_sd_pct,last5_acc_pct,last5_sd_pct,online_acc_pct,online_ci95_pct,final_acc_pct,final_ci95_pct,dead_pct,revival_L1_at5,kappa_mean,wall_time_s,source
+STR_f5,Projected,epoch,first_5_ep,continual_30tasks_35ep_bs256,3,97.20,78.87,1.29,65.60,2.33,,,,,0.7,,758.2,,round5_timing_summary.txt
+STR_all,Projected,epoch,all_35_ep,continual_30tasks_35ep_bs256,3,87.80,71.87,1.69,55.59,1.63,,,,,8.6,,437.5,,round5_timing_summary.txt
+STR_f5_epoch,Residual,epoch,first_5_ep,continual_30tasks_35ep_bs256,3,91.55,59.23,2.22,46.06,6.21,,,,,5.0,,351.6,55.8,round7_summary.txt
+STR_frozen_const,Residual,frozen,constant_all_35_ep,continual_30tasks_35ep_bs256,3,90.78,76.35,4.32,59.97,7.85,,,,,2.3,,335.4,67.4,round7_summary.txt
+STR_frozen_exp5,Residual,frozen,exp_tau5_all_35_ep,continual_30tasks_35ep_bs256,3,90.72,47.37,3.08,30.40,6.65,,,,,11.8,,600.4,68.9,round7_summary.txt
+Projected-STR,Projected,epoch,first_5_ep,probe_age_t5_bs64,5,,,,,61.64,2.92,96.57,1.33,11.4,0.75,,,round5_timing_summary.txt / round6_controls_summary.txt
+Residual-STR,Residual,epoch,first_5_ep,probe_age_t5_bs64,5,,,,,62.94,3.06,96.76,1.63,,0.75,,3.94,round6_controls_summary.txt
+STR_frozen,Residual,frozen,first_5_ep,probe_age_t5_bs64,5,,,,,62.76,3.45,96.55,1.29,,0.74,,3.55,round6_controls_summary.txt
+Projected-STR,Projected,epoch,first_5_ep,probe_age_t15_bs64,5,,,,,43.59,23.34,74.39,44.21,42.8,0.30,,,round5_timing_summary.txt
+Residual-STR,Residual,epoch,first_5_ep,probe_age_t15_bs64,5,,,,,42.69,22.64,72.98,43.20,,0.27,,3.83,round6_controls_summary.txt
+STR_frozen,Residual,frozen,first_5_ep,probe_age_t15_bs64,5,,,,,42.95,22.75,72.98,43.23,,0.29,,3.71,round6_controls_summary.txt
+Projected-STR,Projected,epoch,first_5_ep,probe_age_t30_bs64,5,,,,,42.28,21.79,74.09,43.76,47.6,0.29,,,round5_timing_summary.txt
+Residual-STR,Residual,epoch,first_5_ep,probe_age_t30_bs64,5,,,,,44.37,23.23,75.64,44.81,,0.32,,3.49,round6_controls_summary.txt
+STR_frozen,Residual,frozen,first_5_ep,probe_age_t30_bs64,5,,,,,43.82,22.87,74.95,44.39,,0.33,,3.76,round6_controls_summary.txt
