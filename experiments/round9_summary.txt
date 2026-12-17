@@ -1,0 +1,10 @@
+=== ROUND 9: 5-METHOD PER-TASK/PER-EPOCH + DEAD-NEURON GRAD CORRECTION (3 seeds, 30 tasks x 35 ep, bs=256) ===
+  Adam                           | first5=0.9909 | mean=0.3993±0.0057 | last5=0.1241±0.0142 | dead=0.491 | kappa=4225.5 | 103.7s
+  AdamO_all                      | first5=0.9907 | mean=0.9599±0.0024 | last5=0.9533±0.0052 | dead=0.003 | kappa= 576.8 | 121.4s
+  STR_f5                         | first5=0.9896 | mean=0.9605±0.0008 | last5=0.9250±0.0046 | dead=0.147 | kappa=1639.2 | 117.9s
+  STR_frozen_cos                 | first5=0.9877 | mean=0.9675±0.0033 | last5=0.9342±0.0109 | dead=0.103 | kappa= 871.2 | 126.7s
+  Hybrid_frozen_cos              | first5=0.9876 | mean=0.9846±0.0008 | last5=0.9835±0.0018 | dead=0.008 | kappa= 502.7 | 139.6s
+  Adam_DeadGradCorr              | first5=0.9928 | mean=0.7066±0.0047 | last5=0.5697±0.0180 | dead=0.000 | kappa=5168.9 | 155.9s
+  AdamO_DeadGradCorr             | first5=0.9931 | mean=0.9682±0.0036 | last5=0.9585±0.0070 | dead=0.000 | kappa=1219.6 | 166.6s
+  Hybrid_frozen_cos_DeadGradCorr | first5=0.9915 | mean=0.9842±0.0014 | last5=0.9825±0.0039 | dead=0.000 | kappa=  99.6 | 184.0s
+Total elapsed: 1115.9s
