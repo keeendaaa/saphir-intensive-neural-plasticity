@@ -23,15 +23,22 @@
 |---|---|---|---|
 | B1 | При t=5 `STR` оживляет 75% мёртвых юнитов L1 (+44.42±4.37 pp), `Adam` — 0% | Round 5, 5 сидов | ✅ |
 | B2 | Причина — недиагональное смешивание градиентов между нейронами. Нулевые смешанные строки на мёртвых юнитах дают 0% оживления | Control B, 5 ветвей | ✅ сильнейший каузальный результат |
-| B3 | Заморозка базиса SVD с задачи t−1 даёт −80% вызовов SVD при потере от −0.18 до +0.64 pp | Control C | ✅ non-inferiority |
+| B3 | Frozen-basis сокращает SVD evaluations на 80%, наблюдаемые парные отклонения −0.55…+0.64 pp | Control C | ✅ Descriptive, formal non-inferiority отсутствует |
 | B4 | Эффект зависит от возраста чекпойнта (t=0,5,15,30) | Round 5 | 🟡 на t=30 слабее (11.94% в knockout) |
 
-## Ветка C. Временна́я комплементарность
+## Ветка C. Временна́я комплементарность и операторная чувствительность
 | ID | Утверждение | Опирается на | Статус |
 |---|---|---|---|
-| C1 | Конечное окно `STR_f5` выигрывает у `STR_all` на +10.01 pp | Part E, 3 сида | ✅ только 3 сида |
-| C2 | `AdamO` нужен непрерывно: `AdamO_all` лучше `AdamO_f5` на +49.98 pp | Part E | ✅ только 3 сида |
-| C3 | `Hybrid_f5` = 91.85±0.32% (0% мёртвых, κ=144.2), +4.80 pp к `AdamO_all` | Part E | 🟡 3 сида, MNIST MLP |
+| C1 | Epoch-cached **Projected** `STR_f5` превосходит Projected `STR_all` на +10.01 pp | Part E, 3 сида | ✅ 3 сида, конкретный оператор |
+| C2 | `AdamO_all` превосходит `AdamO_f5` на +49.98 pp в исследованном протоколе | Part E | ✅ В исследованном протоколе |
+| C3 | Projected `STR_f5` + `AdamO` = 91.85±0.32% (0% мёртвых, κ=144.2), +4.80 pp к `AdamO_all` | Part E | ✅ 3 сида |
+| C4 | Projected `f5` превосходит Residual `f5` на 19.54 pp в continual experiment | Part E vs R7 | ✅ Сильный descriptive contrast |
+| C5 | Frozen Residual constant достигает 59.97±7.85%, на 13.91 pp выше Epoch Residual `f5` | R7 | 🟡 Refresh и duration смешаны |
+| C6 | Frozen cosine сохраняет 58.05% Last-5 при $\kappa=1512.6$ | R7 | 🟡 Дополнительное свидетельство T0 |
+| C7 | Adaptive standalone gates не превзошли constant/cosine schedule | R8 | ✅ Negative result, 3 seeds |
+| C8 | Frozen Residual `recos` gate + `AdamO` достигает 96.27±0.27% | R8 | 🟡 Exploratory |
+| C9 | Преимущество обусловлено специфически `recos` | — | ❓ Нет необходимых controls (`Hybrid_frozen_const`, `Hybrid_cos_grad_gate`) |
+| C10 | Замораживание помогает за счёт подавления noisy singular-vector chasing | — | ❓ Механизм не изолирован |
 
 ## Ветка D. Теория (Appendix)
 | ID | Утверждение | Статус |

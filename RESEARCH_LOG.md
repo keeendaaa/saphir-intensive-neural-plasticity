@@ -88,5 +88,9 @@
       - `STR_cos_grad_gate`: `mean 0.6961±0.0406 / last5 0.4936±0.0631` (`avg_gamma=0.881`, `dead 8.5%`)
       - **`Hybrid_recos_gate` (`STR_recos_grad_gate + AdamO`):** **`mean 0.9561±0.0018 / last5 0.9627±0.0027`**, `dead 0.1%`, `avg_gamma=0.933` (**+4.42 pp** above `Hybrid_f5` `0.9185` and **+9.22 pp** above `AdamO_all` `0.8705`!).
 - **Final Anonymous A* Manuscript & Day 1 One-Pager:**
-  - `SAPFIR_Paper_Overleaf/main.tex` → compiled cleanly via `tectonic` to `main.pdf` (0 errors, anonymous, all 10 🔴 Critical Audit Issues closed, Appendix A proofs, clean `fig1`–`fig4`), packaged in anonymous `SAPFIR_Paper_Overleaf.zip`.
+  - `SAPFIR_Paper_Overleaf/main.tex` & `main_ru.tex` → compiled cleanly via `tectonic` to `main.pdf` / `main_ru.pdf` (0 errors, authors included, all 10 🔴 Critical Audit Issues closed, Appendix A proofs, Appendix B exploratory schedules, clean `fig1`–`fig4`), packaged in `SAPFIR_Paper_Overleaf.zip`.
   - `SAPFIR_OnePager_Day1.tex` → `SAPFIR_OnePager_Day1.pdf` (exact 2-page LaTeX format matching `Команда_4.pdf`).
+- **Astra 6.3 AC Grooming of Round 7 & Round 8 (`Audit_Results/20261216-2255/ASTRA_DEBATE_ROUND78.md`):**
+  - Identified critical operator distinction: Part E used **Projected STR** ($\mathcal{P}_{\mathrm{proj}}(G) = U\operatorname{diag}(s)U^\top G VV^\top$), while Round 7/8 used **Residual STR** ($\mathcal{P}_{\mathrm{res}}(G) = G + U\operatorname{diag}(s-1)U^\top G VV^\top$), differing by $G(I - VV^\top)$ on wide layers (`+19.54 pp` contrast at $K=5$).
+  - Tightened `Abstract`, `Intro`, `Control C` (`-0.55` to `+0.64 pp`, no formal non-inferiority claim), `Table 2` / `Fig 4b` labels (`Projected STR`), `Conclusion`, and added `Section 4.3` ("Operator and schedule sensitivity") + `Appendix B` (`Table tab:frozen_schedules`, honest attribution limits for `96.27±0.27%` `Hybrid_recos_gate`).
+  - Added `ai2026beyond` (`arXiv:2602.05266`) to `references.bib` and updated `CLAIMS.md` (`C4`–`C10`).
