@@ -71,6 +71,14 @@
   - **Control A (Head-Reset Ablation, 5 paired seeds):** Resetting classifier head equalizes `ep0_CE` to `2.43–2.49` (10% chance acc); **`Rot-Both+HR` reaches `66.30 ± 0.69%` online (`98.69%` final)** — 97% of `Fresh` (`67.17%`) and **`+8.05 pp` above `Clip-NM+HR`** (`58.25 ± 0.63%`). On `deep_rl`, head reset alone yields 0% (`11.23%` vs `11.14%`).
   - **Control B (5-Branch Causal Knockout of Cross-Neuron Mixing, 5 paired seeds):** `Adam` (`17.22%`, 0% rev) $\approx$ `Proj-Only` (`17.17%`, 0% rev) $\approx$ **`Proj-STR-MaskDead` knockout (`18.19%`, 0% rev at $t=5$; `11.94%` at $t=30$)** vs **`Residual-STR` (`62.94 ± 3.06%`, 75% rev)** & `Projected-STR` (`61.64%`, 75% rev) — direct causal proof of off-diagonal cross-neuron mixing!
   - **Control C (Frozen-Basis STR — Teammate #3, 5 paired seeds):** Reusing 1 SVD from end of task $t-1$ for all $K=5$ epochs (`80%` fewer SVDs) matches or slightly improves over epoch-cached STR across all ages (`STR`: `-0.18`, `+0.25`, `-0.55 pp`; `Hybrid`: `+0.27`, `+0.31`, `+0.64 pp`).
+- **Round 7 (`experiments/run_round7_relaxed_frozen_str.py`, `round7_summary.txt`, RTX A4000, 444s, ~`$0.04`):**
+  - Tested **Frozen-Basis STR** (freezing $(U_0, s_k, V_0^\top)$ once at task entry, 1 SVD/task) across all 35 epochs with relaxation schedules $\gamma_e \in [0, 1]$ on 30-task Random-Label MNIST (3 seeds, `bs=256`, Residual STR):
+    - `Adam`: `mean 0.2115 / last5 0.1086±0.0008`, `dead 56.4%`
+    - `STR_f5_epoch` (hard cutoff $K=5$, epoch-cached): `mean 0.5923 / last5 0.4606±0.0621`, `dead 5.0%`
+    - `STR_frozen_const` (frozen $s_k$, $\gamma_e=1$ all 35 ep): **`mean 0.7635±0.0432 / last5 0.5997±0.0785`**, `dead 2.3%`, $\kappa=335.4$ (**+13.9 pp** Last-5 over `STR_f5_epoch`, reversing the non-frozen `STR_all` penalty!)
+    - `STR_frozen_cos` (frozen $s_k$, cosine relaxation $1 \to 0$ over 35 ep): **`first5 0.9266 / mean 0.7015±0.0627 / last5 0.5805±0.0959`**, `dead 2.4%`, $\kappa=1512.6$ (**+12.0 pp** Last-5 over `STR_f5_epoch`, best early-task accuracy!)
+    - `STR_frozen_exp5` ($\gamma_e = e^{-e/5}$, too fast decay): `mean 0.4737 / last5 0.3040±0.0665`, `dead 11.8%`
+    - `Hybrid_frozen_exp5` (`STR_frozen_exp5 + AdamO`): `mean 0.9208±0.0098 / last5 0.8951±0.0060`, `dead 0.7%`, $\kappa=473.4$
 - **Final Anonymous A* Manuscript & Day 1 One-Pager:**
   - `SAPFIR_Paper_Overleaf/main.tex` → compiled cleanly via `tectonic` to `main.pdf` (0 errors, anonymous, all 10 🔴 Critical Audit Issues closed, Appendix A proofs, clean `fig1`–`fig4`), packaged in anonymous `SAPFIR_Paper_Overleaf.zip`.
   - `SAPFIR_OnePager_Day1.tex` → `SAPFIR_OnePager_Day1.pdf` (exact 2-page LaTeX format matching `Команда_4.pdf`).

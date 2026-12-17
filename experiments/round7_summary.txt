@@ -1,0 +1,8 @@
+=== ROUND 7: RELAXED ALL-EPOCH FROZEN-BASIS STR (3 seeds, 30 tasks x 35 ep, bs=256) ===
+  Adam               | first5=0.6758 | mean=0.2115±0.0073 | last5=0.1086±0.0008 | dead=0.564 | kappa=2948.2 |  53.8s
+  STR_f5_epoch       | first5=0.9155 | mean=0.5923±0.0222 | last5=0.4606±0.0621 | dead=0.050 | kappa= 351.6 |  55.8s
+  STR_frozen_const   | first5=0.9078 | mean=0.7635±0.0432 | last5=0.5997±0.0785 | dead=0.023 | kappa= 335.4 |  67.4s
+  STR_frozen_exp5    | first5=0.9072 | mean=0.4737±0.0308 | last5=0.3040±0.0665 | dead=0.118 | kappa= 600.4 |  68.9s
+  STR_frozen_cos     | first5=0.9266 | mean=0.7015±0.0627 | last5=0.5805±0.0959 | dead=0.024 | kappa=1512.6 |  65.5s
+  Hybrid_frozen_exp5 | first5=0.9566 | mean=0.9208±0.0098 | last5=0.8951±0.0060 | dead=0.007 | kappa= 473.4 |  60.8s
+Total elapsed: 444.0s
